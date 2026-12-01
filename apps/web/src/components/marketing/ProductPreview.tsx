@@ -4,7 +4,7 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { SupportIcon } from "@/components/support/SupportIcons";
 
 const VIEWS = [
-  { id: "support", label: "Chat Support", icon: "message", panel: SupportPreview },
+  { id: "support", label: "Support agent", icon: "message", panel: SupportPreview },
   { id: "feedback", label: "Feedback", icon: "arrow", panel: FeedbackPreview },
   { id: "roadmap", label: "Roadmap", icon: "check", panel: RoadmapPreview },
 ] as const;
@@ -44,7 +44,7 @@ export function ProductPreview() {
         <div
           role="tablist"
           aria-label="Product preview"
-          className="inline-flex max-w-full gap-0.5 rounded-xl border border-line bg-card p-1 shadow-soft sm:gap-1"
+          className="inline-flex max-w-full gap-4 border-b border-line sm:gap-5"
         >
           {VIEWS.map(({ id: view, label, icon }, index) => (
             <button
@@ -58,7 +58,7 @@ export function ProductPreview() {
               tabIndex={index === selected ? 0 : -1}
               onClick={() => setSelected(index)}
               onKeyDown={handleKeyDown}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-[11px] font-semibold text-muted transition hover:bg-surface hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-clay aria-selected:bg-clay-tint aria-selected:text-clay-dark sm:px-3 sm:text-xs"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-0 pb-2.5 text-[11px] font-semibold text-muted transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-clay aria-selected:border-clay aria-selected:text-clay-dark sm:text-xs"
             >
               <SupportIcon name={icon} className="hidden h-3.5 w-3.5 min-[360px]:block" />
               {label}
@@ -132,7 +132,7 @@ function SupportPreview() {
                 <p className="truncate text-xs font-semibold text-ink">CSV export stuck</p>
                 <p className="mt-0.5 text-[10px] text-muted">Maya Chen</p>
               </div>
-              <span className="shrink-0 rounded-full bg-clay-tint px-1.5 py-1 text-[8px] font-semibold text-clay-dark sm:px-2 sm:text-[10px]">Needs team</span>
+              <span className="shrink-0 text-[8px] font-semibold text-clay-dark sm:text-[10px]">Needs team</span>
             </div>
             <div className="space-y-2 border-t border-line pt-3">
               <p className="mr-1 w-fit rounded-xl rounded-bl-sm bg-raised px-2.5 py-2 text-[10px] leading-snug text-ink-soft sm:text-xs">My CSV export is stuck at 99%.</p>
@@ -184,7 +184,7 @@ function FeedbackPreview() {
         <ul className="mt-3 divide-y divide-line rounded-xl border border-line sm:mt-4">
           {REQUESTS.map(({ title, votes, type }) => (
             <li key={title} className="flex items-center gap-2.5 p-2.5 sm:gap-3 sm:p-3">
-              <span className="inline-flex w-9 shrink-0 flex-col items-center rounded-md border border-clay/15 bg-clay-tint py-1 text-[10px] font-semibold text-clay-dark">
+              <span className="inline-flex w-9 shrink-0 flex-col items-center py-1 text-[10px] font-semibold text-clay-dark">
                 <SupportIcon name="arrow" className="h-3 w-3" />
                 <span><span className="sr-only">Votes: </span>{votes}</span>
               </span>

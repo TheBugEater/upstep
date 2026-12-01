@@ -6,14 +6,14 @@ import { JsonLd } from "@/components/JsonLd";
 import { formatPrice } from "@/lib/plans";
 
 const DESCRIPTION =
-  "Start with free feedback and voting. Pro and Business add AI chat, live support, a shared inbox and private tickets.";
+  "Pro and Business include the AI support agent, live chat, a shared inbox and private tickets. Feedback and voting are free on every plan.";
 
 export const metadata: Metadata = {
-  title: "Pricing for Feedback and Chat Support",
+  title: "Pricing for the AI Support Agent and Feedback",
   description: DESCRIPTION,
   alternates: { canonical: "/pricing" },
   openGraph: {
-    title: "Pricing for Feedback and Chat Support | Upstep",
+    title: "Pricing for the AI Support Agent and Feedback | Upstep",
     description: DESCRIPTION,
     url: "/pricing",
     images: ["/opengraph-image"],
@@ -42,10 +42,10 @@ const PRICING_LD = {
     },
     {
       "@type": "Question",
-      name: "Which plans include Chat Support?",
+      name: "Which plans include the AI support agent?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Pro and Business include AI chat, live support, a shared inbox and private tickets.",
+        text: "Pro and Business include the AI support agent, live chat, a shared inbox and private tickets. Self-hosted installs include everything.",
       },
     },
     {

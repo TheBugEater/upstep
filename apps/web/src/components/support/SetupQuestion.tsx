@@ -24,7 +24,7 @@ export function SetupQuestion({
           {options.map((option) => (
             <label
               key={option}
-              className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-left text-sm transition focus-within:ring-1 focus-within:ring-clay ${!custom && value === option ? "border-clay bg-clay/5 text-ink" : "border-line text-muted hover:bg-surface"}`}
+              className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-left text-sm transition focus-within:ring-1 focus-within:ring-clay ${!custom && value === option ? "border-clay bg-surface text-ink" : "border-line text-muted hover:bg-surface"}`}
             >
               <input
                 type="radio"

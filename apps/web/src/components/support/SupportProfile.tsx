@@ -39,7 +39,7 @@ export function SupportProfile() {
         placeholder={fallbackName} className="mt-2 w-full max-w-md rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-clay disabled:opacity-50" />
       <p className="mt-2 text-xs text-muted">Customers will see <span className="font-medium text-ink">{name.trim() || fallbackName}</span>. Leave blank to use your account name. Earlier messages keep their original name.</p>
       <button type="submit" disabled={busy || saved === null || name.trim() === saved}
-        className="mt-4 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-fg disabled:opacity-50">{busy ? "Saving…" : "Save support name"}</button>
+        className="mt-4 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-primary-fg disabled:opacity-50">{busy ? "Saving…" : "Save support name"}</button>
       {error && <p role="alert" className="mt-3 text-xs text-danger">{error}</p>}
       {notice && <p role="status" className="mt-3 text-xs text-success">{notice}</p>}
     </form>

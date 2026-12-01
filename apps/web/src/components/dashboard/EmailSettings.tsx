@@ -1,5 +1,7 @@
 "use client";
 
+import { Notice, Panel, SettingsSection, Switch } from "./ui";
+
 import { useEffect, useRef, useState } from "react";
 
 type Prefs = { newFeedback: boolean; assigned: boolean; comments: boolean; statusChanges: boolean };
@@ -18,7 +20,7 @@ export function EmailSettings({ projectId }: { projectId: string }) {
   const [emailEnabled, setEmailEnabled] = useState(true);
   const [saving, setSaving] = useState<keyof Prefs | null>(null);
   const [error, setError] = useState("");
-  const section = useRef<HTMLElement>(null);
+  const section = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -61,37 +63,32 @@ export function EmailSettings({ projectId }: { projectId: string }) {
   }
 
   return (
-    <section ref={section} id="email-settings" aria-labelledby="email-settings-heading" className="scroll-mt-6 rounded-2xl border border-line bg-card p-6 shadow-soft">
-      <h3 id="email-settings-heading" className="mb-1 text-sm font-semibold text-ink">Email notifications</h3>
-      <p className="mb-4 text-xs text-muted">
-        Choose which emails you get for this project{email ? <> at <span className="font-medium text-ink-soft">{email}</span></> : null}. These settings are just for you; you never get emails about your own changes.
-      </p>
-      {!emailEnabled && <p className="mb-4 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-ink">Email sending isn&apos;t set up on this server yet, so nothing will be sent. Your choices are saved for when it is.</p>}
-      {error && <p role="alert" className="mb-3 text-xs text-danger">{error}</p>}
-      <ul className="divide-y divide-line">
-        {OPTIONS.map((option) => {
-          const on = prefs?.[option.key] ?? false;
-          return (
-            <li key={option.key} className="flex items-start gap-4 py-3.5 first:pt-0 last:pb-0">
-              <div className="min-w-0 flex-1">
-                <p id={`email-${option.key}`} className="text-sm font-medium text-ink">{option.label}</p>
-                <p className="mt-0.5 text-xs text-muted">{option.hint}</p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={on}
-                aria-labelledby={`email-${option.key}`}
-                disabled={!prefs || saving === option.key}
-                onClick={() => void toggle(option.key)}
-                className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-50 ${on ? "border-primary bg-primary" : "border-line-strong bg-raised"}`}
-              >
-                <span className={`absolute top-0.5 h-[18px] w-[18px] rounded-full shadow-sm transition-transform ${on ? "translate-x-[22px] bg-primary-fg" : "translate-x-0.5 bg-faint"}`} />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    <div ref={section} id="email-settings" className="scroll-mt-6">
+      <SettingsSection
+        title="Email notifications"
+        description={<>Choose which emails you get for this project{email ? <> at <span className="font-semibold text-ink-soft">{email}</span></> : null}. These settings are just for you, and you never get emails about your own changes.</>}
+      >
+        <div className="space-y-3">
+          {!emailEnabled && <Notice tone="warning">Email sending isn&apos;t set up on this server yet, so nothing will be sent. Your choices are saved for when it is.</Notice>}
+          {error && <p role="alert" className="text-xs text-danger">{error}</p>}
+          <Panel flush>
+            <ul className="divide-y divide-line">
+              {OPTIONS.map((option) => {
+                const on = prefs?.[option.key] ?? false;
+                return (
+                  <li key={option.key} className="flex items-start gap-4 px-5 py-4">
+                    <div className="min-w-0 flex-1">
+                      <p id={`email-${option.key}`} className="text-sm font-semibold text-ink">{option.label}</p>
+                      <p className="mt-0.5 text-[13px] text-muted">{option.hint}</p>
+                    </div>
+                    <Switch on={on} onChange={() => void toggle(option.key)} disabled={!prefs || saving === option.key} labelledBy={`email-${option.key}`} />
+                  </li>
+                );
+              })}
+            </ul>
+          </Panel>
+        </div>
+      </SettingsSection>
+    </div>
   );
 }

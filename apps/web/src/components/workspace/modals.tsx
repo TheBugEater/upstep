@@ -522,7 +522,7 @@ export function BoardFormModal({
                         type="button"
                         onClick={() => void addLabel()}
                         disabled={!newLabelName.trim() || savingLabel}
-                        className="ml-auto text-xs px-3 py-1.5 rounded-lg bg-primary text-primary-fg font-medium hover:bg-primary/85 disabled:opacity-40 transition"
+                        className="ml-auto text-xs px-3 py-1.5 rounded-full bg-primary text-primary-fg font-semibold hover:bg-primary/85 disabled:opacity-40 transition"
                       >
                         {savingLabel ? "Adding…" : "Create & add"}
                       </button>

@@ -506,7 +506,7 @@ export function SupportChat({
           ? "AI and our team are here for you"
           : config?.mode === "HUMAN_ONLY"
             ? "Leave a message for the team"
-            : "AI is here. The team can join when needed.";
+            : "Our AI agent is here. The team can join when needed.";
   const suggestions = [
     "What can you help me with?",
     `I need help using ${business}`,
@@ -715,7 +715,7 @@ export function SupportChat({
             const divider = m.id === firstUnread && (
               <div
                 role="separator"
-                className="flex items-center gap-3 py-3 text-[11px] font-bold uppercase tracking-[0.05em] text-[color:color-mix(in_srgb,var(--support-accent)_60%,var(--sx-text))]"
+                className="flex items-center gap-3 py-3 text-[11px] font-semibold text-[color:color-mix(in_srgb,var(--support-accent)_60%,var(--sx-text))]"
               >
                 <span className="h-px flex-1 bg-[color:color-mix(in_srgb,var(--support-accent)_50%,transparent)]" />
                 New
@@ -764,7 +764,7 @@ export function SupportChat({
                     <div className="mb-1 ml-0.5 mt-3 flex items-center gap-1.5 text-xs font-semibold text-[var(--sx-muted)]">
                       {m.role === "ASSISTANT" ? `${business} AI` : m.authorName}
                       <span
-                        className={`rounded px-1.5 py-px text-[10px] font-bold uppercase tracking-wide ${m.role === "AGENT" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400" : "border border-[var(--sx-border)] bg-[var(--sx-surface)] text-[var(--sx-muted)]"}`}
+                        className={`rounded px-1.5 py-px text-[10px] font-semibold ${m.role === "AGENT" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400" : "border border-[var(--sx-border)] bg-[var(--sx-surface)] text-[var(--sx-muted)]"}`}
                       >
                         {m.role === "ASSISTANT" ? "AI" : "Team"}
                       </span>

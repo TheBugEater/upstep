@@ -117,7 +117,7 @@ export function ProjectWorkspace({
   const [assigneeFilter, setAssigneeFilter] = useState(isOwner ? "all" : "mine");
 
   // ── UI state ───────────────────────────────────────────────────────────────
-  const [tab, setTab] = useState<Tab>("feedback");
+  const [tab, setTab] = useState<Tab>("support");
   const [view, setView] = useState<View>("board");
   const [activeBoardId, setActiveBoardId] = useState<string>(
     initialBoards.find((b) => b.isDefault)?.id ?? initialBoards[0]?.id ?? ""
@@ -151,7 +151,7 @@ export function ProjectWorkspace({
   useEffect(() => {
     const nextTab = searchParams.get("tab");
     if (nextTab === "support" || nextTab === "feedback" || nextTab === "mcp" || nextTab === "integrations" || nextTab === "settings" || nextTab === "pending" || nextTab === "completed") setTab(nextTab);
-    else setTab("feedback");
+    else setTab("support");
 
     const panel = searchParams.get("panel");
     setShowStatuses(panel === "statuses");
@@ -513,7 +513,7 @@ export function ProjectWorkspace({
           <div className="mx-auto max-w-md rounded-2xl border border-line bg-card p-8 text-center">
             <p className="text-sm font-semibold text-ink">This task no longer exists</p>
             <p className="mt-1 text-xs text-muted">It may have been deleted or moved to another project.</p>
-            <Link href={`/dashboard/projects/${projectId}?tab=feedback`} className="mt-4 inline-flex h-9 items-center rounded-lg bg-primary px-4 text-xs font-semibold text-primary-fg hover:bg-primary/85">Back to board</Link>
+            <Link href={`/dashboard/projects/${projectId}?tab=feedback`} className="mt-4 inline-flex h-9 items-center rounded-full bg-primary px-4 text-xs font-semibold text-primary-fg hover:bg-primary/85">Back to board</Link>
           </div>
         )}
       </main>
@@ -527,8 +527,8 @@ export function ProjectWorkspace({
         <div>
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <div className="min-w-0 flex-1 basis-56">
-              <h1 className="text-[22px] font-bold tracking-[-0.02em] text-ink">{assigneeFilter === "mine" ? "My tasks" : assigneeFilter === "unassigned" ? "Unassigned tasks" : assigneeFilter === "all" ? "All tasks" : `${teamMembers.find((m) => m.id === assigneeFilter)?.name || "Teammate"}’s tasks`}</h1>
-              <p className="mt-0.5 text-xs text-faint">{activeItems.length} active · {completedItems.length} completed</p>
+              <h1 className="text-2xl font-semibold tracking-[-0.03em] text-ink">{assigneeFilter === "mine" ? "My tasks" : assigneeFilter === "unassigned" ? "Unassigned tasks" : assigneeFilter === "all" ? "All tasks" : `${teamMembers.find((m) => m.id === assigneeFilter)?.name || "Teammate"}’s tasks`}</h1>
+              <p className="mt-1 text-[13px] text-muted">{activeItems.length} active · {completedItems.length} completed · tickets from chat and customer requests</p>
             </div>
             <div className="relative w-full sm:w-72">
               <label className="sr-only" htmlFor="task-search">Search tasks</label>
@@ -538,7 +538,7 @@ export function ProjectWorkspace({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search tasks"
-                className="h-10 w-full rounded-xl border border-line bg-card pl-9 pr-9 text-sm text-ink placeholder:text-faint focus:border-clay/50 focus:outline-none focus:ring-4 focus:ring-clay/10"
+                className="h-10 w-full rounded-full border border-line bg-card pl-9 pr-9 text-sm text-ink placeholder:text-faint focus:border-line-strong focus:outline-none"
               />
               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint"><SearchIcon /></span>
               {search ? (
@@ -547,7 +547,7 @@ export function ProjectWorkspace({
                 <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-line-strong px-1.5 text-[11px] text-faint">/</kbd>
               )}
             </div>
-            <button onClick={() => setQuickAdd({ open: true, statusId: null })} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-fg transition hover:bg-primary/85" title="New task (n)"><span className="text-base leading-none">+</span> New task</button>
+            <button onClick={() => setQuickAdd({ open: true, statusId: null })} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-fg transition hover:bg-primary/85" title="New task (n)"><span className="text-base leading-none">+</span> New task</button>
           </div>
 
           <BoardNavigation
@@ -641,18 +641,18 @@ export function ProjectWorkspace({
         </div>
       )}
 
-      {tab === "pending" && <div><SectionHeader title="Pending review" description="Approve feedback before it reaches your board" /><PendingList items={pending} onDecide={decidePending} /></div>}
+      {tab === "pending" && <div><SectionHeader title="Review queue" description="Approve customer feedback before it reaches your board" /><PendingList items={pending} onDecide={decidePending} /></div>}
 
       {tab === "support" && <SupportPanel key={projectId} projectId={projectId} apiKey={apiKey} baseUrl={baseUrl} teamMembers={teamMembers} currentUserId={currentUserId} isOwner={isOwner} />}
 
       {tab === "mcp" && (
-        <div className="max-w-3xl"><SectionHeader title="MCP & agents" description="Give your coding agents controlled access to this feedback workspace" />
+        <div className="max-w-3xl"><SectionHeader title="MCP & agents" description="Let coding agents work your tickets and feedback, and teach your support agent" />
           <McpCard projectId={projectId} baseUrl={baseUrl} configured={mcpConfigured} isOwner={isOwner} />
         </div>
       )}
 
       {tab === "integrations" && (
-        <div><SectionHeader title="Integrations" description="Send feedback events into the tools your team already uses" /><IntegrationsTab
+        <div><SectionHeader title="Integrations" description="Send new tickets and feedback into the tools your team already uses" /><IntegrationsTab
           projectId={projectId}
           isOwner={canManage}
           isPro={ownerPlan === "PRO" || ownerPlan === "BUSINESS"}
@@ -897,7 +897,7 @@ function BoardFilterChips({
 // ─── Small presentational bits ────────────────────────────────────────────────
 
 function SectionHeader({ title, description }: { title: string; description: string }) {
-  return <div className="mb-5"><h1 className="text-xl font-semibold tracking-[-0.02em] text-ink">{title}</h1><p className="mt-1 text-xs text-faint">{description}</p></div>;
+  return <div className="mb-6"><h1 className="text-2xl font-semibold tracking-[-0.03em] text-ink">{title}</h1><p className="mt-1 text-[13px] text-muted">{description}</p></div>;
 }
 
 function ViewBtn({

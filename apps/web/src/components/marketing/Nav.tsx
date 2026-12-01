@@ -6,8 +6,9 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const NAV_LINKS: [string, string][] = [
-  ["Chat Support", "/#support"],
-  ["Feedback & roadmap", "/#features"],
+  ["Support agent", "/#agent"],
+  ["Inbox", "/#support"],
+  ["Feedback", "/#features"],
   ["Developers", "/#integrate"],
   ["Pricing", "/pricing"],
 ];
@@ -40,10 +41,9 @@ export function Nav() {
           </Link>
           <Link
             href="/login"
-            className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold bg-primary text-primary-fg rounded-lg px-4 py-2 hover:bg-primary/85 transition shadow-sm"
+            className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold bg-primary text-primary-fg rounded-full px-4 py-2 hover:bg-primary/85 transition"
           >
             Get started
-            <span aria-hidden className="opacity-70">→</span>
           </Link>
 
           {/* Hamburger - mobile only */}

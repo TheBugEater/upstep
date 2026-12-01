@@ -7,7 +7,7 @@ import { INTEGRATIONS, type Integration } from "./data";
 export const metadata: Metadata = {
   title: "Integrations. Add Upstep to Any Stack",
   description:
-    "Drop the Upstep feedback widget into React, Next.js, Vue, Svelte, Astro, WordPress, Shopify, React Native, Flutter, Expo, and more. Plus a built-in MCP server so your AI agent can triage what comes in.",
+    "Add the Upstep support agent and feedback widget to React, Next.js, Vue, Svelte, Astro, WordPress, Shopify, React Native, Flutter, Expo, and more. Plus a built-in MCP server so your AI agent can triage what comes in.",
   alternates: { canonical: "/integrations" },
   openGraph: {
     title: "Upstep Integrations",

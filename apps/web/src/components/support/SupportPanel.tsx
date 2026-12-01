@@ -51,7 +51,9 @@ export function SupportPanel({
 }) {
   const params = useSearchParams();
   const [data, setData] = useState<Summary | null>(null);
-  const [view, setView] = useState<View>(params.get("setup") === "1" ? "settings" : "inbox");
+  const [view, setView] = useState<View>(initialView(params));
+  const linkedView = params.get("view");
+  useEffect(() => setView(initialView(params)), [linkedView]); // eslint-disable-line react-hooks/exhaustive-deps
   const [selected, setSelected] = useState<string | null>(params.get("conversation"));
   const initialized = useRef(false);
   const [available, setAvailable] = useState(false);
@@ -119,7 +121,7 @@ export function SupportPanel({
     return <div className="py-12 text-sm text-muted">{error || "Loading support…"}</div>;
   if (!data.paid)
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-line bg-card p-8">
+      <div className="mx-auto max-w-xl rounded-[18px] border border-line bg-card p-8">
         <span className="text-xs font-semibold text-clay">UPSTEP SUPPORT</span>
         <h1 className="mt-3 text-2xl font-semibold text-ink">Support that starts a conversation.</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
@@ -128,7 +130,7 @@ export function SupportPanel({
         </p>
         <Link
           href="/dashboard/billing"
-          className="mt-6 inline-block rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink transition hover:bg-raised"
+          className="mt-6 inline-block rounded-full border border-line-strong px-3 py-2 text-xs font-semibold text-ink transition hover:bg-raised"
         >
           Explore paid plans →
         </Link>
@@ -154,8 +156,8 @@ export function SupportPanel({
     <div className={`mx-auto max-w-[1480px] ${view === "inbox" ? "lg:flex lg:h-[calc(100dvh-48px)] lg:flex-col" : ""}`}>
       <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1 basis-60">
-          <h1 className="text-xl font-semibold tracking-tight text-ink">Customer support</h1>
-          <p className="mt-0.5 text-xs text-muted">One conversation, from the first question to the fix.</p>
+          <h1 className="text-2xl font-semibold tracking-[-0.03em] text-ink">{view === "inbox" ? "Inbox" : "Agent"}</h1>
+          <p className="mt-1 text-[13px] text-muted">{view === "inbox" ? "Handoffs from your agent, and everything it’s handling." : "What your agent knows, the data it can check, and how it behaves."}</p>
         </div>
         {data.usage.limit >= UNLIMITED_COUNT ? (
           <span className="min-w-[150px] text-[11px] text-faint">
@@ -291,4 +293,11 @@ export function SupportPanel({
       )}
     </div>
   );
+}
+
+/** The sidebar links to the agent's knowledge with ?view=knowledge. */
+function initialView(params: { get(name: string): string | null }): View {
+  if (params.get("setup") === "1") return "settings";
+  const view = params.get("view");
+  return view === "knowledge" || view === "connectors" || view === "settings" ? view : "inbox";
 }

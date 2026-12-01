@@ -4,105 +4,87 @@ import { detectCurrency } from "@/lib/currency";
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { CurrencySwitcher } from "@/components/billing/CurrencySwitcher";
 
-export async function Pricing({ heading = true }: { heading?: boolean }) {
+const BUTTON = "flex min-h-[46px] w-full items-center justify-center rounded-full text-[15px] font-semibold transition";
+
+export async function Pricing({ heading = true, headingClassName = "" }: { heading?: boolean; headingClassName?: string }) {
   const currency = await detectCurrency();
 
   return (
-    <section id="pricing" className="mx-auto max-w-[1248px] scroll-mt-16 px-5 py-16 sm:px-8 sm:py-24">
+    <section id="pricing" className="mx-auto max-w-[1200px] scroll-mt-16 px-5 py-24 sm:px-8 sm:py-32">
       {heading && (
-        <div className="max-w-2xl mx-auto text-center">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-clay-dark">
-            Pricing
-          </span>
-          <h2 className="mt-3 text-[2.5rem] leading-[1.04] tracking-[-0.055em] text-ink sm:text-[3.1rem]">
-            Start with feedback. Add Chat Support.
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className={`mx-auto max-w-[14ch] text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.04em] text-ink sm:text-[3.5rem] ${headingClassName}`}>
+            Simple pricing. Or run it yourself.
           </h2>
-          <p className="mt-4 text-muted leading-relaxed">
-            Feedback and voting are free to start. Pro and Business include AI and live chat.
+          <p className="mx-auto mt-5 max-w-[520px] text-[17px] leading-relaxed text-muted">
+            The support agent and inbox come with Pro and Business. Feedback boards are free on every plan.
           </p>
         </div>
       )}
 
-      <div className="mt-8 flex justify-center">
+      <div className="mt-10 flex justify-center">
         <CurrencySwitcher current={currency} />
       </div>
 
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {PLAN_ORDER.map((id) => {
           const plan = PLANS[id];
-          const popular = plan.popular;
-          const isFree = plan.id === "FREE";
+          const popular = Boolean(plan.popular);
           return (
             <div
               key={id}
-              className={`relative flex flex-col rounded-3xl border bg-card p-7 ${
-                popular
-                  ? "border-clay/65 shadow-glow"
-                  : "border-line shadow-soft"
-              }`}
+              className={`flex flex-col rounded-[22px] border p-8 sm:p-9 ${popular ? "border-ink bg-ink text-canvas" : "border-line bg-card text-ink"}`}
             >
-              {popular && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-clay text-clay-fg text-[11px] font-semibold px-3 py-1 rounded-full shadow-sm">
-                  Most popular
-                </span>
-              )}
+              <div className="flex items-center justify-between gap-3">
+                <h3 className={`text-[22px] font-semibold tracking-[-0.02em] ${headingClassName}`}>{plan.name}</h3>
+                {popular && <span className="rounded-full bg-[#FF7A50] px-2.5 py-1 text-xs font-semibold text-[#0a0a0a]">Most popular</span>}
+              </div>
+              <p className={`mt-1.5 text-sm ${popular ? "text-canvas/65" : "text-muted"}`}>{plan.tagline}</p>
 
-              <h3 className="font-semibold text-ink text-lg">{plan.name}</h3>
-              <p className="text-sm text-muted mt-1 min-h-[40px]">
-                {plan.tagline}
+              <p className={`mt-7 text-[52px] font-semibold leading-none tracking-[-0.03em] ${headingClassName}`}>
+                {formatPrice(plan.id, currency)}
+                <span className={`ml-1 text-base font-medium tracking-normal ${popular ? "text-canvas/65" : "text-faint"}`}>/month</span>
               </p>
 
-              <div className="mt-5 flex items-baseline gap-1">
-                <span className="text-4xl font-medium tracking-tight text-ink">
-                  {formatPrice(plan.id, currency)}
-                </span>
-                <span className="text-sm text-faint">/ month</span>
-              </div>
+              <ul className={`mt-7 space-y-3 text-sm ${popular ? "text-canvas/85" : "text-ink-soft"}`}>
+                {plan.features.map((feature) => (
+                  <li key={feature} className="flex gap-2.5">
+                    <svg aria-hidden viewBox="0 0 16 16" className={`mt-0.5 h-4 w-4 shrink-0 ${popular ? "text-[#FF7A50] dark:text-[#C9481F]" : "text-clay"}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3.5 8.5 3 3 6-7" /></svg>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
 
-              <div className="mt-6">
-                {isFree ? (
-                  <Link
-                    href="/login"
-                    className="block text-center w-full py-3 rounded-xl text-sm font-medium bg-surface border border-line text-ink hover:bg-card transition"
-                  >
-                    Get started free
-                  </Link>
+              <div className="mt-auto pt-8">
+                {plan.id === "FREE" ? (
+                  <Link href="/login" className={`${BUTTON} border border-line-strong text-ink hover:bg-surface`}>Start free</Link>
                 ) : (
                   <CheckoutButton
                     planId={plan.id as "PRO" | "BUSINESS"}
                     currency={currency}
-                    label={`Upgrade to ${plan.name}`}
-                    className={`block text-center w-full py-3 rounded-xl text-sm font-medium transition ${
-                      popular
-                        ? "bg-clay text-clay-fg hover:bg-clay-hover shadow-soft"
-                        : "bg-primary text-primary-fg hover:bg-primary/85"
-                    }`}
+                    label={popular ? `Start with ${plan.name}` : `Choose ${plan.name}`}
+                    className={`${BUTTON} ${popular ? "bg-canvas text-ink hover:bg-canvas/90" : "border border-line-strong text-ink hover:bg-surface"}`}
                   />
                 )}
               </div>
-
-              <ul className="mt-7 space-y-3">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex gap-2.5 text-sm text-ink-soft">
-                    <span className="mt-0.5 w-4 h-4 rounded-full bg-clay/15 text-clay flex items-center justify-center text-[10px] shrink-0">
-                      ✓
-                    </span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
             </div>
           );
         })}
       </div>
 
-      <p className="text-center text-xs text-faint mt-10">
-        Prices shown in {currency}. Charged in your local currency at checkout.
-        Need something custom?{" "}
-        <a href="mailto:hello@upstep.dev" className="text-clay hover:underline">
-          Talk to us
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-[22px] border border-line px-8 py-7 sm:px-9">
+        <p className="text-[15px] text-muted">
+          <span className={`mr-3 text-xl font-semibold text-ink ${headingClassName}`}>Self-hosted</span>
+          Every feature, no limits, on your own server. Free forever.
+        </p>
+        <a href="https://github.com/TheBugEater/upstep#self-host-in-two-minutes" className="border-b border-ink pb-0.5 text-[15px] font-semibold text-ink hover:border-clay hover:text-clay">
+          View self-hosting docs
         </a>
-        .
+      </div>
+
+      <p className="mt-10 text-center text-xs text-faint">
+        Prices shown in {currency}. Charged in your local currency at checkout. Need something custom?{" "}
+        <a href="mailto:hello@upstep.dev" className="text-clay hover:underline">Talk to us</a>.
       </p>
     </section>
   );

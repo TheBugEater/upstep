@@ -28,9 +28,9 @@ export type SupportSetupConfig = {
   learningError: string | null;
 };
 const field =
-  "mt-2 w-full rounded-xl border border-line bg-card px-3 py-2.5 text-sm text-ink outline-none transition focus:border-clay";
+  "mt-2 w-full rounded-full border border-line-strong bg-card px-4 py-2.5 text-sm text-ink outline-none transition focus:border-ink";
 const button =
-  "rounded-xl border border-line px-4 py-2.5 text-xs font-semibold text-ink transition hover:bg-surface disabled:opacity-50";
+  "rounded-full border border-line-strong px-4 py-2.5 text-[13px] font-semibold text-ink transition hover:bg-surface disabled:opacity-50";
 export function SupportSetup({
   projectId,
   apiKey,
@@ -316,15 +316,15 @@ export function SupportSetup({
   const snippet = `<script defer src="${baseUrl}/sdk/upstep.js" data-api-key="${apiKey}"></script>`;
   return (
     <div className="mx-auto max-w-5xl">
-      <div className="mb-7 grid grid-cols-4 overflow-hidden rounded-xl border border-line bg-card">
+      <div className="mb-7 grid grid-cols-4 overflow-hidden rounded-[14px] border border-line bg-card">
         {steps.map((label, i) => (
           <div
             key={label}
-            className={`relative px-3 py-4 sm:px-5 ${i === step ? "bg-clay/5" : ""}`}
+            className={`relative px-3 py-4 sm:px-5 ${i === step ? "bg-surface" : ""}`}
           >
             <div className="flex items-center gap-2">
               <span
-                className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[9px] font-semibold ${i < step ? "bg-clay text-clay-fg" : i === step ? "border border-clay text-clay" : "border border-line text-faint"}`}
+                className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[9px] font-semibold ${i < step ? "bg-primary text-primary-fg" : i === step ? "border border-clay text-clay" : "border border-line text-faint"}`}
               >
                 {i < step ? (
                   <SupportIcon name="check" className="h-3 w-3" />
@@ -366,7 +366,7 @@ export function SupportSetup({
         config.learningState === "NEW" ||
         learning ||
         (!editing && ready)) && (
-        <section className="rounded-2xl border border-line bg-card p-6 shadow-soft sm:p-8">
+        <section className="rounded-[18px] border border-line bg-card p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <span className="text-xs font-semibold text-clay">
@@ -452,7 +452,7 @@ export function SupportSetup({
               </div>
               <div className="mt-6 grid gap-4 rounded-xl bg-surface p-5 sm:grid-cols-2">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-faint">
+                  <p className="text-[11px] font-semibold text-faint">
                     Business knowledge
                   </p>
                   <p className="mt-2 text-sm leading-6 text-ink">
@@ -460,7 +460,7 @@ export function SupportSetup({
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-faint">
+                  <p className="text-[11px] font-semibold text-faint">
                     Support contact
                   </p>
                   <p className="mt-2 text-sm text-ink">{config.supportEmail}</p>
@@ -479,7 +479,7 @@ export function SupportSetup({
                   rel="noopener noreferrer"
                   className={button}
                 >
-                  Try your assistant ↗
+                  Try your agent ↗
                 </a>
               </div>
               <details className="mt-5">
@@ -540,7 +540,7 @@ export function SupportSetup({
               </button>
             </p>
           )}
-          <section className="mt-6 rounded-xl border border-line bg-surface/50 p-4">
+          <section className="mt-6 rounded-[14px] border border-line bg-surface/50 p-4">
             <div className="flex items-center gap-4">
               <BusinessAvatar
                 name={draft.businessName || "Business"}
@@ -548,7 +548,7 @@ export function SupportSetup({
                 size={56}
               />
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-semibold text-ink">
+                <h3 className="text-base font-semibold tracking-[-0.01em] text-ink">
                   Business icon
                 </h3>
                 <p className="mt-1 text-xs leading-5 text-muted">
@@ -662,7 +662,7 @@ export function SupportSetup({
             <div className="mt-8 border-t border-line pt-6">
               <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold text-ink">
+                  <h3 className="text-base font-semibold tracking-[-0.01em] text-ink">
                     What your website tells us
                   </h3>
                   <p className="mt-1 text-xs text-faint">
@@ -671,7 +671,7 @@ export function SupportSetup({
                     and edit anything that needs it.
                   </p>
                 </div>
-                <span className="rounded-full border border-line px-2.5 py-1 text-[9px] font-medium uppercase tracking-wide text-muted">
+                <span className="rounded-full border border-line px-2.5 py-1 text-[9px] font-medium text-muted">
                   From your website
                 </span>
               </div>
@@ -679,7 +679,7 @@ export function SupportSetup({
                 {facts.map((f, i) => (
                   <div
                     key={i}
-                    className="rounded-xl border border-line bg-card p-4"
+                    className="rounded-[14px] border border-line bg-card p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <h4 className="text-xs font-semibold text-ink">
@@ -744,8 +744,8 @@ export function SupportSetup({
             </div>
           )}
           {!!analysis?.questions.length && (
-            <section className="mt-8 rounded-2xl border border-line bg-surface/50 p-5 sm:p-6">
-              <h3 className="text-sm font-semibold text-ink">
+            <section className="mt-8 rounded-[18px] border border-line bg-surface/50 p-5 sm:p-6">
+              <h3 className="text-base font-semibold tracking-[-0.01em] text-ink">
                 A few things only you can tell us
               </h3>
               <p className="mt-2 text-xs leading-6 text-muted">
@@ -842,8 +842,8 @@ export function SupportSetup({
         </form>
       )}
       {ready && !editing && (
-        <section className="mt-5 rounded-2xl border border-line bg-card p-6">
-          <h3 className="text-sm font-semibold text-ink">
+        <section className="mt-5 rounded-[18px] border border-line bg-card p-6">
+          <h3 className="text-base font-semibold tracking-[-0.01em] text-ink">
             Add it to your website.
           </h3>
           <p className="mt-2 text-xs leading-6 text-muted">

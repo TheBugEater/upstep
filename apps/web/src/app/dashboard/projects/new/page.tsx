@@ -80,7 +80,7 @@ export default function NewProjectPage() {
           <div className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-success/15 text-lg text-success">
             ✓
           </div>
-          <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-faint">
+          <div className="mb-2 text-[10px] font-semibold text-faint">
             Project created
           </div>
           <h1 className="text-3xl font-semibold tracking-[-0.035em] text-ink sm:text-4xl">
@@ -93,7 +93,7 @@ export default function NewProjectPage() {
           </p>
 
           <div className="mt-8 rounded-2xl border border-line bg-card p-5 shadow-soft">
-            <p className="text-xs font-semibold text-muted uppercase tracking-wide mb-3">
+            <p className="text-xs font-semibold text-muted mb-3">
               Publishable SDK key
             </p>
             <div className="flex items-center gap-2">
@@ -102,7 +102,7 @@ export default function NewProjectPage() {
               </code>
               <button
                 onClick={copyKey}
-                className="text-sm px-4 py-3 rounded-xl bg-primary text-primary-fg font-medium hover:opacity-85 transition shrink-0"
+                className="text-sm px-4 py-3 rounded-full bg-primary text-primary-fg font-semibold hover:opacity-85 transition shrink-0"
               >
                 {copied ? "Copied ✓" : "Copy"}
               </button>
@@ -117,7 +117,7 @@ export default function NewProjectPage() {
               router.push(`/dashboard/projects/${created.id}`);
               router.refresh();
             }}
-            className="mt-6 w-full py-3 bg-primary text-primary-fg rounded-xl font-medium text-sm hover:bg-primary/85 transition shadow-soft"
+            className="mt-6 w-full py-3 bg-primary text-primary-fg rounded-full font-semibold text-sm hover:bg-primary/85 transition shadow-soft"
           >
             Go to project →
           </button>
@@ -133,26 +133,20 @@ export default function NewProjectPage() {
           href="/dashboard"
           className="text-sm text-muted hover:text-ink transition inline-flex items-center gap-1.5 mb-8"
         >
-          ← All projects
+          ← Home
         </Link>
 
-        <div className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-clay/10 text-lg text-clay">
-          ✦
-        </div>
-        <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-faint">
-          Workspace setup
-        </div>
-        <h1 className="text-3xl font-semibold tracking-[-0.035em] text-ink sm:text-4xl">
-          Create a project
+        <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.035em] text-ink sm:text-[2.5rem]">
+          Set up your support agent
         </h1>
-        <p className="text-sm text-muted mt-2">
-          Start with your website. We’ll learn about the business and help you
-          set up your AI support team.
+        <p className="mt-3 text-[15px] leading-relaxed text-muted">
+          Start with your website. Your agent reads it, shows you what it
+          learned, and asks a few questions before it talks to customers.
         </p>
 
         <form
           onSubmit={handleSubmit}
-          className="mt-8 space-y-5 rounded-2xl border border-line bg-card p-5 shadow-soft sm:p-6"
+          className="mt-8 space-y-5 rounded-[22px] border border-line bg-card p-6 sm:p-7"
         >
           <div>
             <label
@@ -169,12 +163,12 @@ export default function NewProjectPage() {
               onChange={(e) => setWebsite(e.target.value)}
               maxLength={253}
               autoFocus
-              className="w-full px-4 py-3 bg-card border border-line rounded-xl text-sm text-ink placeholder-faint focus:outline-none focus:border-clay"
+              className="w-full rounded-full border border-line-strong bg-card px-5 py-3 text-sm text-ink placeholder-faint focus:border-ink focus:outline-none"
             />
             <p className="mt-2 text-xs leading-5 text-muted">
-              On paid plans, we’ll read the public website, show what we
-              learned, and ask a few useful questions before going live. You can
-              also create a feedback-only project below.
+              On Pro and Business, your agent learns from the public pages. No
+              website yet? Give the project a name below and start with
+              feedback; you can add the agent later.
             </p>
           </div>
           <div>
@@ -188,7 +182,7 @@ export default function NewProjectPage() {
               onChange={(e) => setName(e.target.value)}
               required={!website.trim()}
               maxLength={80}
-              className="w-full px-4 py-3 bg-card border border-line rounded-xl text-sm text-ink placeholder-faint focus:outline-none focus:border-clay focus:ring-4 focus:ring-clay/10 transition"
+              className="w-full rounded-full border border-line-strong bg-card px-5 py-3 text-sm text-ink placeholder-faint transition focus:border-ink focus:outline-none"
             />
           </div>
 
@@ -199,7 +193,7 @@ export default function NewProjectPage() {
               <p className="text-sm text-ink-soft">{error}</p>
               <Link
                 href="/dashboard/billing"
-                className="mt-3 inline-flex items-center gap-2 bg-primary text-primary-fg rounded-lg px-4 py-2 text-sm font-medium hover:bg-primary/85 transition"
+                className="mt-3 inline-flex items-center gap-2 bg-primary text-primary-fg rounded-full px-4 py-2 text-sm font-semibold hover:bg-primary/85 transition"
               >
                 View plans →
               </Link>
@@ -208,12 +202,12 @@ export default function NewProjectPage() {
             <button
               type="submit"
               disabled={loading || (!name.trim() && !website.trim())}
-              className="w-full py-3 bg-primary text-primary-fg rounded-xl font-medium text-sm hover:bg-primary/85 transition disabled:opacity-40 disabled:cursor-not-allowed shadow-soft"
+              className="w-full py-3 bg-primary text-primary-fg rounded-full font-semibold text-sm hover:bg-primary/85 transition disabled:opacity-40 disabled:cursor-not-allowed shadow-soft"
             >
               {loading
                 ? "Setting up…"
                 : website.trim()
-                  ? "Create and learn my website"
+                  ? "Create and start learning"
                   : "Create project"}
             </button>
           )}

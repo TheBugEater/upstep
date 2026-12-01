@@ -14,6 +14,8 @@ export type InboxMessage = {
   createdAt: string;
   metadata?: {
     citations?: { url: string; title: string }[];
+    resolution?: string;
+    issueSummary?: string;
     lookups?: {
       connector: string;
       action: string;
@@ -40,11 +42,11 @@ export type InboxConversation = {
   updatedAt: string;
 };
 type Request = (url: string, method?: string, body?: unknown) => Promise<any>;
-type ViewId = "OPEN" | "WAITING" | "MINE" | "AI" | "RESOLVED" | "ALL";
+type ViewId = "NEEDS" | "AI" | "TEAM" | "RESOLVED";
 
 export const STATES: Record<string, { label: string; dot: string; pill: string }> = {
-  AI: { label: "AI handling", dot: "bg-info", pill: "bg-info/10 text-info" },
-  WAITING: { label: "Needs a human", dot: "bg-warning", pill: "bg-warning/10 text-warning" },
+  AI: { label: "Agent handling", dot: "bg-info", pill: "bg-info/10 text-info" },
+  WAITING: { label: "Handed off", dot: "bg-clay", pill: "bg-clay-tint text-clay" },
   HUMAN: { label: "With team", dot: "bg-success", pill: "bg-success/10 text-success" },
   RESOLVED: { label: "Resolved", dot: "bg-faint", pill: "bg-raised text-muted" },
 };
@@ -106,7 +108,8 @@ export function SupportInbox({
   onOpenConnectors?: (() => void) | undefined;
 }) {
   const endpoint = `/api/projects/${projectId}/support`;
-  const [view, setView] = useState<ViewId>("OPEN");
+  const [view, setView] = useState<ViewId>("NEEDS");
+  const [drafted, setDrafted] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
@@ -191,6 +194,7 @@ export function SupportInbox({
       else {
         setMode("reply");
         setMessage(result.text);
+        setDrafted(selected);
         composerRef.current?.focus();
       }
     } catch (e) {
@@ -201,21 +205,18 @@ export function SupportInbox({
   }
 
   const views = useMemo(() => {
+    // "Needs you" is everything waiting on a person, plus what you've taken over.
     const match: Record<ViewId, (c: InboxConversation) => boolean> = {
-      OPEN: (c) => c.state !== "RESOLVED",
-      WAITING: (c) => c.state === "WAITING",
-      MINE: (c) => c.assignedToId === currentUserId && c.state !== "RESOLVED",
+      NEEDS: (c) => c.state === "WAITING" || (c.state === "HUMAN" && c.assignedToId === currentUserId),
       AI: (c) => c.state === "AI",
+      TEAM: (c) => c.state === "HUMAN" && c.assignedToId !== currentUserId,
       RESOLVED: (c) => c.state === "RESOLVED",
-      ALL: () => true,
     };
     const list: [ViewId, string, string][] = [
-      ["OPEN", "Open", "bg-ink"],
-      ["WAITING", "Needs a human", "bg-warning"],
-      ["MINE", "Assigned to me", "bg-success"],
-      ["AI", "AI handling", "bg-info"],
-      ["RESOLVED", "Resolved", "bg-faint"],
-      ["ALL", "All", "bg-line-strong"],
+      ["NEEDS", "Needs you", "bg-clay"],
+      ["AI", "Agent", "bg-info"],
+      ["TEAM", "Team", "bg-success"],
+      ["RESOLVED", "Closed", "bg-faint"],
     ];
     return list.map(([id, label, dot]) => ({
       id,
@@ -237,7 +238,7 @@ export function SupportInbox({
           .some((t) => t!.toLowerCase().includes(query)),
     )
     .sort((a, b) =>
-      view === "WAITING"
+      view === "NEEDS"
         ? new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime()
         : 0,
     );
@@ -251,8 +252,8 @@ export function SupportInbox({
     conversation?.state === "HUMAN" && !!conversation.assignedToId && !mine;
 
   const statusOptions: SelectOption<string>[] = [
-    { value: "AI", label: "AI handling", dot: "bg-info", description: "AI replies to new messages" },
-    { value: "WAITING", label: "Needs a human", dot: "bg-warning", description: "Back to the queue for anyone" },
+    { value: "AI", label: "Agent handling", dot: "bg-info", description: "Your agent replies to new messages" },
+    { value: "WAITING", label: "Handed off", dot: "bg-clay", description: "Back to the queue for anyone" },
     { value: "HUMAN", label: "With team", dot: "bg-success", description: "You take over and reply" },
     { value: "RESOLVED", label: "Resolved", dot: "bg-faint", description: "Close the conversation" },
   ];
@@ -275,27 +276,33 @@ export function SupportInbox({
     ? conversations.filter((c) => c.customerId === conversation.customerId && c.id !== conversation.id)
     : [];
 
-  const viewRail = (
-    <nav aria-label="Inbox views" className="flex flex-col gap-0.5">
+  const viewTabs = (
+    <div role="tablist" aria-label="Inbox views" className="flex gap-1 rounded-full bg-raised p-1">
       {views.map((v) => (
         <button
           key={v.id}
+          role="tab"
+          aria-selected={view === v.id}
           onClick={() => setView(v.id)}
-          aria-current={view === v.id ? "page" : undefined}
-          className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition ${view === v.id ? "bg-raised font-semibold text-ink" : "text-muted hover:bg-raised hover:text-ink"}`}
+          className={`flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-full px-2 text-xs transition ${view === v.id ? "bg-card font-semibold text-ink shadow-soft" : "text-muted hover:text-ink"}`}
         >
-          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${v.dot}`} />
-          <span className="flex-1 truncate">{v.label}</span>
-          <span className="text-xs tabular-nums text-faint">{v.count}</span>
+          <span className="truncate">{v.label}</span>
+          {v.count > 0 && v.id !== "RESOLVED" && (
+            <span className={`tabular-nums ${view === v.id && v.id === "NEEDS" ? "text-clay" : "text-faint"}`}>{v.count}</span>
+          )}
         </button>
       ))}
-    </nav>
+    </div>
   );
+  // The agent's own handoff note: the latest escalation it wrote for this conversation.
+  const handoff = conversation && conversation.state !== "AI"
+    ? [...conversation.messages].reverse().find((m) => m.role === "ASSISTANT" && m.metadata?.resolution === "escalate" && m.metadata.issueSummary?.trim())
+    : undefined;
 
   const contextPanel = conversation && (
-    <div className="flex h-full flex-col gap-5 overflow-y-auto p-4">
-      <div className="flex items-center justify-between min-[1720px]:hidden">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-faint">Details</h3>
+    <div className="flex h-full flex-col gap-6 overflow-y-auto p-5">
+      <div className="flex items-center justify-between min-[1500px]:hidden">
+        <h3 className="text-[13px] font-semibold text-ink">Details</h3>
         <button
           onClick={() => setDetails(false)}
           aria-label="Close details"
@@ -305,18 +312,18 @@ export function SupportInbox({
         </button>
       </div>
       <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-raised text-sm font-semibold text-ink-soft">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-card text-sm font-semibold text-ink-soft">
           {initials(customerName(conversation.customer))}
         </span>
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-ink">
+          <p className="flex items-center gap-1.5 truncate text-[15px] font-semibold text-ink">
             {customerName(conversation.customer)}
           </p>
           <p className="truncate text-xs text-muted">{conversation.customer.email || "No email shared"}</p>
         </div>
       </div>
       <span
-        className={`inline-flex w-fit items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${conversation.customer.verified ? "bg-success/10 text-success" : "bg-raised text-muted"}`}
+        className={`-mt-3 inline-flex w-fit items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${conversation.customer.verified ? "border-success/30 text-success" : "border-line-strong text-muted"}`}
       >
         {conversation.customer.verified ? (
           <>
@@ -333,20 +340,20 @@ export function SupportInbox({
           ["Started", time(conversation.createdAt)],
           ["Last activity", time(conversation.updatedAt)],
         ].map(([k, v]) => (
-          <div key={k} className="rounded-lg border border-line bg-card px-2.5 py-2">
-            <dt className="text-[10.5px] text-faint">{k}</dt>
-            <dd className="mt-0.5 truncate text-xs font-medium text-ink">{v}</dd>
+          <div key={k} className="rounded-[10px] border border-line bg-card px-3 py-2.5">
+            <dt className="text-xs text-faint">{k}</dt>
+            <dd className="mt-0.5 truncate text-[13px] font-semibold text-ink">{v}</dd>
           </div>
         ))}
       </dl>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-faint">Live data</h3>
+        <h3 className="text-[13px] font-semibold text-ink">Live data</h3>
         {connectors.filter((c) => c.enabled).length ? (
-          <div className="rounded-xl border border-line bg-card p-3 text-xs leading-5 text-muted">
+          <div className="rounded-[10px] border border-line bg-card p-3 text-xs leading-5 text-muted">
             {conversation.customer.verified ? (
               <>
-                The AI can check{" "}
+                Your agent can check{" "}
                 <strong className="text-ink">{connectors.filter((c) => c.enabled).map((c) => c.name).join(", ")}</strong>{" "}
                 for this customer. Lookups appear above its replies.
               </>
@@ -355,8 +362,8 @@ export function SupportInbox({
             )}
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-line-strong p-3 text-xs leading-5 text-muted">
-            Connect your orders or billing API so the AI can answer “where’s my order?” on its own.
+          <div className="rounded-[10px] border border-dashed border-line-strong bg-card p-3 text-xs leading-5 text-muted">
+            Connect your orders or billing API so your agent can answer “where’s my order?” on its own.
             {onOpenConnectors && (
               <button onClick={onOpenConnectors} className="mt-1.5 block font-semibold text-clay">
                 Set up a connector →
@@ -367,11 +374,11 @@ export function SupportInbox({
       </section>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-faint">Ticket</h3>
+        <h3 className="text-[13px] font-semibold text-ink">Ticket</h3>
         {conversation.ticketId ? (
           <Link
             href={`/dashboard/projects/${projectId}?issue=${conversation.ticketId}`}
-            className="flex items-center justify-between rounded-xl border border-line bg-card px-3 py-2.5 text-xs font-semibold text-ink transition hover:bg-raised"
+            className="flex items-center justify-between rounded-[10px] border border-line bg-card px-3 py-2.5 font-mono text-xs font-semibold text-clay transition hover:bg-raised"
           >
             {conversation.ticketReference || "Open ticket"}
             <SupportIcon name="link" className="h-3.5 w-3.5 text-faint" />
@@ -380,7 +387,7 @@ export function SupportInbox({
           <button
             disabled={busy}
             onClick={() => void act("ticket")}
-            className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5 text-left text-xs font-medium text-ink transition hover:bg-raised disabled:opacity-50"
+            className="flex items-center gap-2 rounded-[10px] border border-dashed border-line-strong bg-card px-3 py-2.5 text-left text-xs font-medium text-muted transition hover:text-ink disabled:opacity-50"
           >
             <SupportIcon name="ticket" className="h-3.5 w-3.5 text-faint" />
             Create a private ticket on your board
@@ -390,9 +397,9 @@ export function SupportInbox({
       </section>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-faint">Earlier conversations</h3>
+        <h3 className="text-[13px] font-semibold text-ink">Earlier conversations</h3>
         {history.length ? (
-          <div className="overflow-hidden rounded-xl border border-line bg-card">
+          <div className="overflow-hidden rounded-[10px] border border-line bg-card">
             {history.slice(0, 5).map((c) => (
               <button
                 key={c.id}
@@ -414,30 +421,15 @@ export function SupportInbox({
   );
 
   return (
-    <div className="relative grid min-h-[620px] overflow-hidden rounded-2xl border border-line bg-card md:grid-cols-[280px_minmax(0,1fr)] lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[176px_300px_minmax(0,1fr)] min-[1720px]:grid-cols-[176px_320px_minmax(0,1fr)_300px]">
-      <aside className="hidden flex-col gap-5 border-r border-line bg-surface p-3 xl:flex xl:min-h-0">
-        <span className="px-2.5 pt-1 text-[11px] font-semibold uppercase tracking-wide text-faint">Views</span>
-        {viewRail}
-      </aside>
+    <div className="relative grid min-h-[620px] overflow-hidden rounded-[18px] border border-line bg-card md:grid-cols-[300px_minmax(0,1fr)] lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[330px_minmax(0,1fr)] min-[1500px]:grid-cols-[330px_minmax(0,1fr)_300px]">
 
       <section
         aria-label="Conversations"
         className={`min-w-0 flex-col border-line md:flex md:border-r lg:min-h-0 ${selected ? "hidden" : "flex"}`}
       >
-        <div className="flex flex-col gap-2.5 border-b border-line p-3">
-          <div className="xl:hidden">
-            <SupportSelect
-              label="Inbox view"
-              value={view}
-              options={views.map((v) => ({ value: v.id, label: `${v.label} · ${v.count}`, dot: v.dot }))}
-              onChange={setView}
-            />
-          </div>
-          <div className="hidden items-baseline gap-2 px-1 xl:flex">
-            <h2 className="text-[15px] font-semibold text-ink">{active.label}</h2>
-            <span className="text-xs text-faint">{visible.length}</span>
-          </div>
-          <label className="flex items-center gap-2 rounded-lg border border-line bg-card px-2.5 py-1.5 text-faint focus-within:border-clay">
+        <div className="flex flex-col gap-3 p-4">
+          {viewTabs}
+          <label className="flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-2 text-faint focus-within:border-line-strong">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-3.5 w-3.5">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
@@ -465,31 +457,33 @@ export function SupportInbox({
                   setDetails(false);
                 }}
                 aria-current={on ? "true" : undefined}
-                className={`flex w-full gap-3 border-b border-l-[3px] border-b-line px-3.5 py-3 text-left transition ${on ? "border-l-clay bg-clay-tint" : "border-l-transparent hover:bg-raised"}`}
+                className={`flex w-full gap-3 border-l-2 border-t border-t-line px-4 py-3.5 text-left transition ${on ? "border-l-ink bg-raised" : "border-l-transparent hover:bg-surface"}`}
               >
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-raised text-[11px] font-semibold text-ink-soft">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-card text-[11px] font-semibold text-ink-soft">
                   {initials(customerName(c.customer))}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="flex items-center gap-1.5">
-                    <strong className="truncate text-[13px] font-semibold text-ink">{customerName(c.customer)}</strong>
+                    <strong className="truncate text-sm font-semibold text-ink">{customerName(c.customer)}</strong>
                     {c.customer.verified && (
                       <SupportIcon name="check" className="h-3 w-3 shrink-0 text-success" />
                     )}
-                    <span className="ml-auto shrink-0 text-[11px] text-faint">{time(c.updatedAt)}</span>
+                    <span className={`ml-auto shrink-0 text-xs ${c.state === "WAITING" ? "font-semibold text-clay" : "text-faint"}`}>
+                      {c.state === "WAITING" ? waited(c.updatedAt) : time(c.updatedAt)}
+                    </span>
                   </span>
-                  <span className="line-clamp-2 text-xs leading-[1.45] text-muted">
+                  <span className="line-clamp-2 text-[13px] leading-[1.45] text-muted">
                     {c.messages[0]?.content || "New conversation"}
                   </span>
                   <span className="mt-0.5 flex items-center gap-1.5">
-                    <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold ${s.pill}`}>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-card px-2 py-0.5 text-[11px] font-semibold text-ink-soft">
                       <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
                       {s.label}
                     </span>
-                    {c.state === "WAITING" && (
-                      <span className="text-[10.5px] text-warning">waiting {waited(c.updatedAt)}</span>
+                    {c.ticketReference && (
+                      <span className="rounded-full border border-line-strong bg-card px-2 py-0.5 font-mono text-[10.5px] text-muted">{c.ticketReference}</span>
                     )}
-                    {c.aiPending && <span className="text-[10.5px] text-info">AI typing…</span>}
+                    {c.aiPending && <span className="text-[11px] text-info">Agent typing…</span>}
                     {owner && (
                       <span className="ml-auto" title={`Assigned to ${owner.name || owner.email}`}>
                         <Avatar name={owner.name} email={owner.email} src={owner.image} size={18} decorative />
@@ -503,12 +497,14 @@ export function SupportInbox({
           {!visible.length && (
             <div className="px-6 py-14 text-center">
               <p className="text-sm font-medium text-ink">
-                {query ? "No matches" : view === "WAITING" ? "Nobody is waiting" : "Nothing here yet"}
+                {query ? "No matches" : view === "NEEDS" ? "Nobody is waiting for you" : "Nothing here yet"}
               </p>
               <p className="mt-1 text-xs leading-5 text-muted">
                 {query
                   ? "Try a name, email or part of a message."
-                  : "New customer conversations appear here as they arrive."}
+                  : view === "NEEDS"
+                    ? "Your agent is handling new conversations. Handoffs land here."
+                    : "New customer conversations appear here as they arrive."}
               </p>
             </div>
           )}
@@ -517,7 +513,7 @@ export function SupportInbox({
 
       {conversation ? (
         <section aria-label="Conversation" className="flex min-w-0 flex-col lg:min-h-0">
-          <header className="flex flex-col gap-2.5 border-b border-line px-4 py-3">
+          <header className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:px-6">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setSelected(null)}
@@ -527,25 +523,33 @@ export function SupportInbox({
                 <SupportIcon name="chevron" className="h-4 w-4 rotate-90" />
               </button>
               <div className="min-w-0 flex-1">
-                <h2 className="truncate text-sm font-semibold text-ink">{customerName(conversation.customer)}</h2>
-                <p className="truncate text-xs text-faint">
+                <h2 className="truncate text-base font-semibold text-ink">{customerName(conversation.customer)}</h2>
+                <p className="truncate text-xs text-muted">
                   {conversation.customer.email || "No email shared"} · started {time(conversation.createdAt)}
                 </p>
               </div>
               <button
                 onClick={() => setDetails((d) => !d)}
                 aria-expanded={details}
-                className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink transition hover:bg-raised min-[1720px]:hidden"
+                className="h-9 rounded-full border border-line-strong px-3.5 text-[13px] font-semibold text-ink transition hover:bg-surface min-[1500px]:hidden"
               >
                 Details
               </button>
+              {!conversation.ticketId && (
+                <button
+                  disabled={busy}
+                  onClick={() => void act("ticket")}
+                  className="hidden h-9 rounded-full border border-line-strong px-3.5 text-[13px] font-semibold text-ink transition hover:bg-surface disabled:opacity-50 sm:inline-flex sm:items-center"
+                >
+                  Create ticket
+                </button>
+              )}
               {conversation.state !== "RESOLVED" && (
                 <button
                   disabled={busy}
                   onClick={() => void act("resolve")}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-fg transition hover:opacity-90 disabled:opacity-50"
+                  className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-fg transition hover:opacity-90 disabled:opacity-50"
                 >
-                  <SupportIcon name="check" className="h-3.5 w-3.5" />
                   Resolve
                 </button>
               )}
@@ -583,14 +587,14 @@ export function SupportInbox({
             </p>
           )}
 
-          <div ref={threadRef} className="flex max-h-[520px] min-h-[320px] flex-1 flex-col gap-3.5 overflow-y-auto bg-surface px-5 py-4 lg:max-h-none lg:min-h-0">
+          <div ref={threadRef} className="flex max-h-[520px] min-h-[320px] flex-1 flex-col gap-4 overflow-y-auto bg-surface px-5 py-6 sm:px-7 lg:max-h-none lg:min-h-0">
             {summaries[conversation.id] ? (
-              <div className="rounded-xl border border-line bg-card px-4 py-3">
-                <p className="flex items-center gap-1.5 text-xs font-semibold text-clay">
-                  <Sparkle /> Catch-up
-                  <span className="ml-auto font-normal text-faint">written by AI · check before acting</span>
+              <div className="rounded-[14px] border border-line bg-card px-[18px] py-4">
+                <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+                  <Sparkle className="h-4 w-4 text-clay" /> Catch-up
+                  <span className="ml-auto text-xs font-normal text-faint">Written by your agent · check before acting</span>
                 </p>
-                <p className="mt-1.5 whitespace-pre-wrap text-[13px] leading-6 text-ink-soft">{summaries[conversation.id]}</p>
+                <p className="mt-1.5 whitespace-pre-wrap text-[13px] leading-6 text-muted">{summaries[conversation.id]}</p>
               </div>
             ) : (
               conversation.messages.filter((m) => m.role !== "SYSTEM").length > 3 &&
@@ -600,7 +604,7 @@ export function SupportInbox({
                   disabled={!!assisting}
                   className="inline-flex items-center gap-1.5 self-center rounded-full border border-line bg-card px-3 py-1.5 text-xs font-medium text-ink shadow-soft transition hover:bg-raised disabled:opacity-60"
                 >
-                  <Sparkle /> {assisting === "summary" ? "Summarising…" : "Catch me up"}
+                  <Sparkle className="h-3.5 w-3.5 text-clay" /> {assisting === "summary" ? "Summarising…" : "Catch me up"}
                 </button>
               )
             )}
@@ -639,30 +643,30 @@ export function SupportInbox({
                 );
               const agent = m.role === "AGENT";
               const ai = m.role === "ASSISTANT";
+              const ours = agent || ai;
               const lookups = ai ? m.metadata?.lookups || [] : [];
               return (
-                <div key={m.id} className={`flex max-w-[82%] gap-2.5 ${agent ? "flex-row-reverse self-end" : "self-start"}`}>
+                <div key={m.id} className={`flex max-w-[82%] gap-2.5 ${ours ? "flex-row-reverse self-end" : "self-start"}`}>
                   {agent ? (
                     <Avatar name={m.authorName} src={teammateFor(m.authorName)?.image} size={28} decorative />
                   ) : ai ? (
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-info/10 text-info">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line bg-card text-clay">
                       <Sparkle />
                     </span>
                   ) : (
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-raised text-[10px] font-semibold text-ink-soft">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line bg-card text-[10px] font-semibold text-ink-soft">
                       {initials(customerName(conversation.customer))}
                     </span>
                   )}
-                  <div className={`flex min-w-0 flex-col gap-1 ${agent ? "items-end" : "items-start"}`}>
-                    <span className="px-1 text-[11px] text-faint">
-                      <strong className="font-semibold text-muted">{m.authorName}</strong>
-                      {ai && <span className="ml-1 rounded border border-info/30 bg-info/10 px-1 text-[10px] font-bold text-info">AI</span>} · {at}
+                  <div className={`flex min-w-0 flex-col gap-1.5 ${ours ? "items-end" : "items-start"}`}>
+                    <span className="px-1 text-xs text-faint">
+                      <strong className="font-semibold text-muted">{ai ? "Agent" : m.authorName}</strong> · {at}
                     </span>
                     {lookups.length > 0 && (
-                      <details className="rounded-xl border border-line bg-card px-3 py-2 text-xs">
-                        <summary className="flex cursor-pointer list-none items-center gap-1.5 font-semibold text-muted">
-                          <SupportIcon name="database" className="h-3.5 w-3.5" />
-                          AI made {lookups.length} read-only lookup{lookups.length === 1 ? "" : "s"}
+                      <details className="rounded-[14px] border border-line bg-card px-3 py-1.5 text-xs">
+                        <summary className="flex cursor-pointer list-none items-center gap-2 font-mono text-muted">
+                          <span className={`h-1.5 w-1.5 rounded-full ${lookups.every((l) => l.ok) ? "bg-success" : "bg-warning"}`} />
+                          Looked up {lookups.map((l) => l.connector).filter((v, i, all) => all.indexOf(v) === i).join(", ")}
                         </summary>
                         <ul className="mt-2 flex flex-col gap-1">
                           {lookups.map((l, i) => (
@@ -678,18 +682,18 @@ export function SupportInbox({
                       </details>
                     )}
                     <div
-                      className={`px-3.5 py-2.5 ${agent ? "rounded-2xl rounded-tr-md bg-primary text-primary-fg" : ai ? "rounded-2xl rounded-tl-md border border-info/25 bg-info/10 text-ink" : "rounded-2xl rounded-tl-md border border-line bg-card text-ink shadow-soft"}`}
+                      className={`px-3.5 py-3 ${ours ? "rounded-[14px_14px_4px_14px] bg-primary text-primary-fg" : "rounded-[14px_14px_14px_4px] border border-line bg-card text-ink"}`}
                     >
                       <p className="whitespace-pre-wrap break-words text-sm leading-6">{m.content}</p>
                       {!!m.metadata?.citations?.length && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
+                        <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-primary-fg/15 pt-2.5">
                           {m.metadata.citations.map((c) => (
                             <a
                               key={c.url}
                               href={c.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex max-w-[220px] items-center gap-1 truncate rounded-md border border-line bg-card px-1.5 py-0.5 text-[11px] text-info hover:underline"
+                              className="inline-flex max-w-[240px] items-center gap-1 truncate text-xs font-medium text-[#FF9270] hover:underline dark:text-[#C9481F]"
                             >
                               <SupportIcon name="link" className="h-3 w-3 shrink-0" />
                               <span className="truncate">{c.title}</span>
@@ -702,26 +706,68 @@ export function SupportInbox({
                 </div>
               );
             })}
+            {handoff && (
+              <div className="rounded-[14px] border border-line bg-card px-[18px] py-4">
+                <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+                  <Sparkle className="h-4 w-4 text-clay" />
+                  {conversation.state === "WAITING" ? "Handed to your team" : assignee ? `Handed to ${assignee.name || assignee.email}` : "Handed to your team"}
+                </p>
+                <p className="mt-1.5 text-[13px] leading-6 text-muted">{handoff.metadata!.issueSummary}</p>
+              </div>
+            )}
             {conversation.aiPending && (
-              <p className="flex items-center gap-2 text-xs text-muted">
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-info/10 text-info">
+              <p className="flex items-center gap-2 self-end text-xs text-muted">
+                Agent is writing a reply…
+                <span className="grid h-7 w-7 place-items-center rounded-full border border-line bg-card text-clay">
                   <Sparkle />
                 </span>
-                AI is writing a reply…
               </p>
             )}
           </div>
 
           <form
-            className="shrink-0 border-t border-line p-3"
+            className="shrink-0 border-t border-line px-4 pb-5 pt-4 sm:px-6"
             onSubmit={(e) => {
               e.preventDefault();
               void send();
             }}
           >
             <div
-              className={`overflow-hidden rounded-xl border transition ${mode === "note" ? "border-warning/50 bg-warning/5" : "border-line bg-card focus-within:border-clay"}`}
+              className={`overflow-hidden rounded-[14px] border transition ${mode === "note" ? "border-warning/50 bg-warning/5" : "border-line-strong bg-card focus-within:border-ink"}`}
             >
+              {mode === "reply" && aiReady && conversation.state !== "RESOLVED" && !lockedByOther && (
+                <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-3.5 py-2.5 text-xs">
+                  <span className="flex min-w-0 items-center gap-1.5 text-muted">
+                    <Sparkle className="h-3.5 w-3.5 shrink-0 text-clay" />
+                    {drafted === conversation.id && message ? (
+                      <span><b className="font-semibold text-ink">Suggested reply</b> from your agent. Edit before sending.</span>
+                    ) : (
+                      <span className="truncate">Let your agent draft a reply from this conversation.</span>
+                    )}
+                  </span>
+                  {drafted === conversation.id && message ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMessage("");
+                        setDrafted(null);
+                      }}
+                      className="shrink-0 font-semibold text-muted hover:text-ink"
+                    >
+                      Dismiss
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={!!assisting || busy}
+                      onClick={() => void assist("draft")}
+                      className="shrink-0 font-semibold text-ink hover:text-clay disabled:opacity-50"
+                    >
+                      {assisting === "draft" ? "Drafting…" : mine ? "Suggest a reply" : "Take over & suggest"}
+                    </button>
+                  )}
+                </div>
+              )}
               <div role="tablist" aria-label="Message type" className="flex items-center gap-1 px-2 pt-2">
                 {(["reply", "note"] as const).map((m) => (
                   <button
@@ -730,7 +776,7 @@ export function SupportInbox({
                     role="tab"
                     aria-selected={mode === m}
                     onClick={() => setMode(m)}
-                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold transition ${mode === m ? (m === "note" ? "bg-warning/15 text-warning" : "bg-raised text-ink") : "text-muted hover:text-ink"}`}
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition ${mode === m ? (m === "note" ? "bg-warning/15 text-warning" : "bg-raised text-ink") : "text-muted hover:text-ink"}`}
                   >
                     {m === "note" && <SupportIcon name="lock" className="h-3 w-3" />}
                     {m === "reply" ? "Reply" : "Private note"}
@@ -762,18 +808,7 @@ export function SupportInbox({
                 placeholder={mode === "note" ? "Add context for your team…" : "Write a reply…"}
                 className="block w-full resize-none bg-transparent px-3.5 py-2.5 text-sm leading-6 text-ink outline-none placeholder:text-faint"
               />
-              <div className="flex flex-wrap items-center gap-2 border-t border-line px-2.5 py-2">
-                {mode === "reply" && aiReady && conversation.state !== "RESOLVED" && !lockedByOther && (
-                  <button
-                    type="button"
-                    disabled={!!assisting || busy}
-                    onClick={() => void assist("draft")}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-clay/40 bg-clay-tint px-2.5 py-1.5 text-xs font-semibold text-clay transition hover:border-clay disabled:opacity-60"
-                  >
-                    <Sparkle />
-                    {assisting === "draft" ? "Drafting…" : mine ? "Draft with AI" : "Take over & draft"}
-                  </button>
-                )}
+              <div className="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2.5">
                 <span className="hidden text-[11px] text-faint sm:inline">⌘↵ to send</span>
                 <div className="ml-auto flex items-center gap-2">
                   {mode === "reply" && conversation.state !== "RESOLVED" && (
@@ -781,7 +816,7 @@ export function SupportInbox({
                       type="button"
                       disabled={busy || !message.trim() || lockedByOther}
                       onClick={() => void send(true)}
-                      className="rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-raised disabled:opacity-40"
+                      className="h-9 rounded-full border border-line-strong px-3.5 text-[13px] font-semibold text-ink transition hover:bg-surface disabled:opacity-40"
                     >
                       Send & resolve
                     </button>
@@ -792,7 +827,7 @@ export function SupportInbox({
                       !message.trim() ||
                       (mode === "reply" && (lockedByOther || conversation.state === "RESOLVED"))
                     }
-                    className="rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-fg transition hover:opacity-90 disabled:opacity-40"
+                    className="h-9 rounded-full bg-primary px-[18px] text-[13px] font-semibold text-primary-fg transition hover:opacity-90 disabled:opacity-40"
                   >
                     {mode === "note" ? "Add note" : "Send"}
                   </button>
@@ -802,7 +837,7 @@ export function SupportInbox({
           </form>
         </section>
       ) : (
-        <div className={`min-h-[380px] place-items-center p-8 text-center md:grid min-[1720px]:col-span-2 ${selected ? "grid" : "hidden"}`}>
+        <div className={`min-h-[380px] place-items-center p-8 text-center md:grid min-[1500px]:col-span-2 ${selected ? "grid" : "hidden"}`}>
           {selected ? (
             <p className="text-sm text-muted">Loading conversation…</p>
           ) : (
@@ -812,9 +847,9 @@ export function SupportInbox({
               </span>
               <h2 className="mt-3 text-sm font-semibold text-ink">Pick a conversation</h2>
               <p className="mt-1.5 text-xs text-muted">
-                {views.find((v) => v.id === "WAITING")!.count
-                  ? `${views.find((v) => v.id === "WAITING")!.count} waiting for a human.`
-                  : "The AI handles first questions; anything it hands off lands in Needs a human."}
+                {views.find((v) => v.id === "NEEDS")!.count
+                  ? `${views.find((v) => v.id === "NEEDS")!.count} waiting for you.`
+                  : "Your agent handles first questions. Anything it hands off lands in Needs you."}
               </p>
             </div>
           )}
@@ -824,7 +859,7 @@ export function SupportInbox({
       {conversation && (
         <aside
           aria-label="Customer details"
-          className={`border-l border-line bg-surface lg:min-h-0 ${details ? "absolute inset-y-0 right-0 z-20 flex w-[300px] max-w-full flex-col shadow-lift min-[1720px]:static min-[1720px]:w-auto min-[1720px]:shadow-none" : "hidden min-[1720px]:flex min-[1720px]:flex-col"}`}
+          className={`border-l border-line bg-surface lg:min-h-0 ${details ? "absolute inset-y-0 right-0 z-20 flex w-[300px] max-w-full flex-col shadow-lift min-[1500px]:static min-[1500px]:w-auto min-[1500px]:shadow-none" : "hidden min-[1500px]:flex min-[1500px]:flex-col"}`}
         >
           {contextPanel}
         </aside>

@@ -9,7 +9,7 @@ export function Footer() {
           <div>
             <Logo />
             <p className="text-sm text-muted mt-4 max-w-xs leading-relaxed">
-              Open-source Chat Support, in-app feedback and public roadmaps.
+              The open-source AI support agent, with feedback and roadmaps built in.
             </p>
             <a
               href="https://thelaunchstory.com/launches/upstep"
@@ -30,10 +30,10 @@ export function Footer() {
           <FooterCol
             title="Product"
             links={[
-              ["Chat Support", "/#support"],
+              ["Support agent", "/#agent"],
+              ["Shared inbox", "/#support"],
               ["Feedback & roadmap", "/#features"],
               ["Feedback board", "/feedback-board"],
-              ["How it works", "/#how"],
               ["Pricing", "/pricing"],
               ["Use cases", "/use-cases"],
               ["Blog", "/blog"],
@@ -43,7 +43,7 @@ export function Footer() {
           <FooterCol
             title="Resources"
             links={[
-              ["Chat Support setup", "/guides/customer-support"],
+              ["Set up your support agent", "/guides/customer-support"],
               ["Documentation", "/#integrate"],
               ["Developer guides", "/guides"],
               ["MCP server", "/#mcp"],

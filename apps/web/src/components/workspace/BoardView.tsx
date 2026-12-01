@@ -86,7 +86,7 @@ export function BoardView({ board, items, isOwner, actions, onEditBoard, teamMem
               />
               <span className="text-sm font-semibold text-ink truncate">{col.status.name}</span>
               {col.status.isDone && (
-                <span className="text-[9px] font-semibold uppercase tracking-wide text-success bg-success/10 border border-success/25 rounded-full px-1.5 py-px shrink-0">
+                <span className="text-[9px] font-semibold text-success bg-success/10 border border-success/25 rounded-full px-1.5 py-px shrink-0">
                   done
                 </span>
               )}

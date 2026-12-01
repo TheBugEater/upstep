@@ -203,15 +203,15 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
     return (
       <div className="max-w-xl space-y-5">
         <McpPointer onOpenMcpTab={onOpenMcpTab} />
-        <div className="rounded-2xl border border-line bg-card shadow-soft p-8 text-center">
+        <div className="rounded-[18px] border border-line bg-card p-8 text-center">
           <div className="text-3xl mb-3">🔌</div>
-          <h3 className="text-sm font-semibold text-ink mb-1">Integrations require a Pro plan</h3>
+          <h3 className="text-base font-semibold tracking-[-0.01em] text-ink mb-1">Integrations require a Pro plan</h3>
           <p className="text-xs text-muted mb-5 max-w-xs mx-auto">
             Connect Google Chat, Slack, Discord, or custom webhooks to receive updates and discuss feedback with your team.
           </p>
           <Link
             href="/dashboard/billing"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-clay text-clay-fg text-sm font-medium hover:bg-clay/80 transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-fg text-sm font-semibold hover:bg-primary/85 transition"
           >
             Upgrade to Pro →
           </Link>
@@ -226,7 +226,7 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
     return (
       <div className="max-w-xl space-y-5">
         <McpPointer onOpenMcpTab={onOpenMcpTab} />
-        <div className="rounded-2xl border border-dashed border-line bg-surface/50 p-5 text-center">
+        <div className="rounded-[18px] border border-dashed border-line bg-surface/50 p-5 text-center">
           <p className="text-sm text-muted">Integrations are managed by the project owner and admins.</p>
         </div>
       </div>
@@ -247,9 +247,9 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
 
       {/* Existing integrations */}
       {!loading && integrations.length > 0 && (
-        <div className="rounded-2xl border border-line bg-card shadow-soft p-6 space-y-4">
+        <div className="rounded-[18px] border border-line bg-card p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-ink">Connected integrations</h3>
+            <h3 className="text-base font-semibold tracking-[-0.01em] text-ink">Connected integrations</h3>
             <button
               onClick={() => setShowForm((v) => !v)}
               className="text-xs px-3 py-1.5 rounded-lg border border-line text-muted hover:text-ink hover:border-line-strong transition"
@@ -262,11 +262,11 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
               const info = INTEGRATION_TYPES.find((t) => t.type === integration.type);
               const isEditing = editingIntegration?.id === integration.id;
               return (
-                <div key={integration.id} className="rounded-xl border border-line bg-surface overflow-hidden">
+                <div key={integration.id} className="rounded-[14px] border border-line bg-surface overflow-hidden">
                   {/* Row */}
                   <div className="flex items-start gap-3 p-3">
                     <div
-                      className="w-9 h-9 rounded-lg flex items-center justify-center text-white text-sm font-bold shrink-0"
+                      className="w-9 h-9 rounded-lg flex items-center justify-center text-white text-sm font-semibold shrink-0"
                       style={{ background: info?.color ?? "#374151" }}
                     >
                       {info?.icon}
@@ -278,7 +278,7 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
                       </p>
                       <div className="flex flex-wrap gap-1 mt-1">
                         {integration.events.map((ev) => (
-                          <span key={ev} className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-clay/8 text-clay border border-clay/15">
+                          <span key={ev} className="text-[11px] font-semibold px-2 py-0.5 rounded-full border border-line-strong text-muted">
                             {EVENT_LABELS[ev]?.label ?? ev}
                           </span>
                         ))}
@@ -294,7 +294,7 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
                         }`}
                       >
                         <span
-                          className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                          className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 ${
                             integration.enabled ? "translate-x-4" : "translate-x-0"
                           }`}
                         />
@@ -371,14 +371,14 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
                           <button
                             type="submit"
                             disabled={saving}
-                            className="px-3 py-1.5 rounded-xl bg-primary text-primary-fg text-xs font-medium hover:bg-primary/85 transition disabled:opacity-40"
+                            className="px-3 py-1.5 rounded-full bg-primary text-primary-fg text-xs font-semibold hover:bg-primary/85 transition disabled:opacity-40"
                           >
                             {saving ? "Saving..." : "Save changes"}
                           </button>
                           <button
                             type="button"
                             onClick={closeForm}
-                            className="px-3 py-1.5 rounded-xl border border-line text-xs text-muted hover:text-ink transition"
+                            className="px-3 py-1.5 rounded-full border border-line-strong text-xs text-muted hover:text-ink transition"
                           >
                             Cancel
                           </button>
@@ -395,8 +395,8 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
 
       {/* Empty state - pick a type to connect */}
       {!loading && integrations.length === 0 && !showForm && (
-        <div className="rounded-2xl border border-line bg-card shadow-soft p-6">
-          <h3 className="text-sm font-semibold text-ink mb-1">Connect an integration</h3>
+        <div className="rounded-[18px] border border-line bg-card p-6">
+          <h3 className="text-base font-semibold tracking-[-0.01em] text-ink mb-1">Connect an integration</h3>
           <p className="text-xs text-muted mb-5">
             Get notified in real time when feedback arrives, votes are cast, statuses change, and more.
           </p>
@@ -408,7 +408,7 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
                 className="w-full flex items-center gap-3 p-3 rounded-xl border border-line hover:border-clay/30 hover:bg-clay/3 text-left transition group"
               >
                 <div
-                  className="w-9 h-9 rounded-lg flex items-center justify-center text-white text-sm font-bold shrink-0"
+                  className="w-9 h-9 rounded-lg flex items-center justify-center text-white text-sm font-semibold shrink-0"
                   style={{ background: t.color }}
                 >
                   {t.icon}
@@ -426,9 +426,9 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
 
       {/* Add more (when list is non-empty and "Add" is clicked) */}
       {!loading && integrations.length > 0 && showForm && !selectedType && (
-        <div className="rounded-2xl border border-line bg-card shadow-soft p-6">
+        <div className="rounded-[18px] border border-line bg-card p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-ink">Add integration</h3>
+            <h3 className="text-base font-semibold tracking-[-0.01em] text-ink">Add integration</h3>
             <button onClick={closeForm} className="text-xs text-faint hover:text-ink transition">✕</button>
           </div>
           <div className="space-y-2">
@@ -439,7 +439,7 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
                 className="w-full flex items-center gap-3 p-3 rounded-xl border border-line hover:border-clay/30 hover:bg-clay/3 text-left transition group"
               >
                 <div
-                  className="w-9 h-9 rounded-lg flex items-center justify-center text-white text-sm font-bold shrink-0"
+                  className="w-9 h-9 rounded-lg flex items-center justify-center text-white text-sm font-semibold shrink-0"
                   style={{ background: t.color }}
                 >
                   {t.icon}
@@ -457,16 +457,16 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
 
       {/* Configuration form */}
       {showForm && selectedType && typeInfo && (
-        <div className="rounded-2xl border border-line bg-card shadow-soft p-6">
+        <div className="rounded-[18px] border border-line bg-card p-6">
           <div className="flex items-center gap-3 mb-5">
             <div
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-white text-sm font-bold shrink-0"
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-white text-sm font-semibold shrink-0"
               style={{ background: typeInfo.color }}
             >
               {typeInfo.icon}
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-ink">Connect {typeInfo.label}</h3>
+              <h3 className="text-base font-semibold tracking-[-0.01em] text-ink">Connect {typeInfo.label}</h3>
               <p className="text-xs text-muted">{typeInfo.description}</p>
             </div>
             <button onClick={closeForm} className="text-xs text-faint hover:text-ink transition ml-auto">✕</button>
@@ -551,14 +551,14 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 rounded-xl bg-primary text-primary-fg text-sm font-medium hover:bg-primary/85 transition disabled:opacity-40"
+                className="px-4 py-2 rounded-full bg-primary text-primary-fg text-sm font-semibold hover:bg-primary/85 transition disabled:opacity-40"
               >
                 {saving ? "Connecting…" : "Connect"}
               </button>
               <button
                 type="button"
                 onClick={closeForm}
-                className="px-4 py-2 rounded-xl border border-line text-sm text-muted hover:text-ink transition"
+                className="px-4 py-2 rounded-full border border-line-strong text-sm text-muted hover:text-ink transition"
               >
                 Cancel
               </button>
@@ -568,7 +568,7 @@ export function IntegrationsTab({ projectId, isOwner, isPro, onOpenMcpTab }: Pro
       )}
 
       {loading && (
-        <div className="rounded-2xl border border-line bg-card shadow-soft p-6">
+        <div className="rounded-[18px] border border-line bg-card p-6">
           <div className="h-4 w-32 bg-line rounded animate-pulse mb-3" />
           <div className="h-3 w-48 bg-line rounded animate-pulse" />
         </div>
@@ -585,7 +585,7 @@ function McpPointer({ onOpenMcpTab }: { onOpenMcpTab: () => void }) {
   return (
     <button
       onClick={onOpenMcpTab}
-      className="w-full flex items-center gap-3 rounded-2xl border border-clay/25 bg-clay/[0.04] hover:bg-clay/[0.07] p-4 text-left transition"
+      className="w-full flex items-center gap-3 rounded-[14px] border border-line bg-surface hover:border-line-strong p-4 text-left transition"
     >
       <span className="w-9 h-9 rounded-xl bg-clay/10 text-clay flex items-center justify-center text-base shrink-0">✦</span>
       <div className="flex-1 min-w-0">

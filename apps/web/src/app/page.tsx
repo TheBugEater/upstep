@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
-import { Noto_Sans } from "next/font/google";
+import { Inter, Inter_Tight } from "next/font/google";
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { CodeShowcase } from "@/components/marketing/CodeShowcase";
 import { Footer } from "@/components/marketing/Footer";
+import { HeroInbox } from "@/components/marketing/HeroInbox";
 import { Nav } from "@/components/marketing/Nav";
 import { Pricing } from "@/components/marketing/Pricing";
-import { ProductPreview } from "@/components/marketing/ProductPreview";
-import { SupportIcon } from "@/components/support/SupportIcons";
 import { getPrice, PLAN_ORDER, PLANS } from "@/lib/plans";
 
-const TITLE = "AI Chat Support, Feedback & Roadmaps";
+const TITLE = "AI Support Agent, Live Chat & In-App Feedback";
 const DESCRIPTION =
-  "Help customers with AI and live chat, collect in-app feedback and votes, and share a public roadmap. Upstep is open source and self-hostable.";
+  "Open-source AI support agent for SaaS. Answers from your docs and your own API, hands off to your team in a shared inbox, and turns conversations into feedback and roadmaps.";
 
-const landingFont = Noto_Sans({ subsets: ["latin"], display: "swap" });
+const body = Inter({ subsets: ["latin"], display: "swap" });
+const display = Inter_Tight({ subsets: ["latin"], weight: ["500", "600"], display: "swap" });
 
 export const metadata: Metadata = {
   title: { absolute: `${TITLE} | Upstep` },
@@ -41,8 +41,9 @@ const SOFTWARE_LD = {
     priceCurrency: "USD",
   })),
   featureList: [
-    "AI and live support chat",
-    "Shared support inbox and private tickets",
+    "AI support agent trained on your website",
+    "Connector lookups against your own API",
+    "Live chat with a shared support inbox and private tickets",
     "Embeddable feedback widget and voting",
     "Kanban triage boards and public roadmaps",
     "React, React Native and Flutter SDKs",
@@ -50,82 +51,59 @@ const SOFTWARE_LD = {
   ],
 };
 
-const SUPPORT_FEATURES = [
-  {
-    icon: "message",
-    title: "AI answers from your website",
-    body: "Review what Upstep learns from your public pages. The assistant uses that knowledge to answer questions and link to sources.",
-  },
-  {
-    icon: "person",
-    title: "Your team can take over",
-    body: "Pick up the conversation in a shared inbox with its history, assignments and private notes.",
-  },
-  {
-    icon: "ticket",
-    title: "Private tickets for follow-up",
-    body: "Turn unresolved chats into tickets your team can track on your board.",
-  },
+const FACTS = [
+  ["Open source", "AGPL-3.0, on GitHub"],
+  ["Self-hostable", "One Docker Compose file"],
+  ["Native SDKs", "Web, React Native, Flutter"],
+  ["MCP built in", "Claude Code, Codex, Cursor"],
 ] as const;
 
-const SETUP_STEPS = [
-  {
-    icon: "plus",
-    title: "Create a project",
-    body: "Give your product a name or start with your website. Your project comes with a publishable widget key.",
-  },
-  {
-    icon: "plug",
-    title: "Add the widget",
-    body: "Paste the web embed or use a native SDK. On a paid plan, review your support knowledge and enable chat.",
-  },
-  {
-    icon: "message",
-    title: "Open your inbox and board",
-    body: "Reply to customers from the inbox and triage ideas and bugs on your feedback board.",
-  },
+const INBOX_POINTS = [
+  ["One shared inbox", "History, assignments and private notes for every conversation."],
+  ["Team-only mode when you want it", "Turn the AI off and the widget collects the issue and contact details for your team."],
+  ["Private tickets for follow-up", "Unresolved chats become tickets your team can track. They never reach the public roadmap."],
 ] as const;
 
 const FAQS = [
   {
-    question: "Which plans include Chat Support?",
-    answer: "Pro and Business include AI chat, live chat, the shared inbox and private tickets. The Free plan includes in-app feedback and voting. Chat Support is also available on self-hosted installs.",
+    question: "Which plans include the support agent?",
+    answer: "Pro and Business include the AI agent, live chat, the shared inbox and private tickets. Free includes in-app feedback and voting. Self-hosted installs get everything.",
   },
   {
-    question: "Can I offer support with my team alone?",
-    answer: "Yes. Select team-only routing to collect the customer’s issue and contact details for your team. With AI enabled, your team can take over conversations from the shared inbox.",
+    question: "Can my team handle support without the AI?",
+    answer: "Yes. Team-only routing collects the customer’s issue and contact details for your team.",
   },
   {
-    question: "What does the AI learn from?",
-    answer: "It uses public pages from the business website you connect, plus the business details you review and confirm. It can link to the pages it uses to answer customers.",
+    question: "What does the agent learn from?",
+    answer: "Public pages from the website you connect, plus the business details you review and confirm. With connectors, it can also look up the signed-in customer’s data in your own API.",
   },
   {
     question: "Will support chats appear on my public roadmap?",
-    answer: "Support conversations and their follow-up tickets are private. Your public roadmap shows the product work you choose to share.",
+    answer: "No. Conversations and their tickets stay private. The roadmap shows only what you choose to share.",
   },
   {
     question: "Where can I embed the widget?",
-    answer: "Use the hosted script or JavaScript and React SDKs on the web. React Native and Flutter SDKs also support feedback and chat inside mobile apps.",
+    answer: "Any website via the script tag or the JavaScript and React SDKs, and inside mobile apps with React Native and Flutter.",
   },
 ];
 
-const CONTAINER = "mx-auto w-full max-w-[1248px] px-5 sm:px-8";
-const EYEBROW = "text-[11px] font-semibold uppercase tracking-[0.14em] text-clay-dark";
-const HEADING = "text-[2.5rem] leading-[1.04] tracking-[-0.055em] text-ink sm:text-[3.1rem]";
-const CTA_STYLE = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay";
+const WRAP = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
+const H2 = `${display.className} text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[3.5rem]`;
+const PILL = "inline-flex min-h-[46px] items-center justify-center rounded-full px-[22px] text-[15px] font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay";
 
 export default function HomePage() {
   return (
-    <div className={`${landingFont.className} min-h-screen bg-[#fcfaf7] dark:bg-canvas`}>
+    <div className={`${body.className} min-h-screen bg-canvas text-ink antialiased`}>
       <JsonLd data={SOFTWARE_LD} />
       <Nav />
       <main>
         <Hero />
-        <Support />
-        <Product />
-        <Setup />
-        <Developer />
-        <Pricing />
+        <Facts />
+        <Agent />
+        <Inbox />
+        <Feedback />
+        <Developers />
+        <Pricing headingClassName={display.className} />
         <Questions />
         <FinalCTA />
       </main>
@@ -136,36 +114,31 @@ export default function HomePage() {
 
 function Hero() {
   return (
-    <section className={`${CONTAINER} grid items-center gap-8 pb-14 pt-9 sm:gap-10 sm:pb-20 sm:pt-16 lg:grid-cols-[0.86fr_1.14fr] lg:gap-12 lg:pb-24 lg:pt-[5.5rem]`}>
-      <div>
-        <p className={`${EYEBROW} inline-flex items-center gap-2 rounded-md border border-clay/20 bg-clay-tint px-2.5 py-1.5`}>
-          <SupportIcon name="message" className="h-3.5 w-3.5" />
-          AI &amp; live Chat Support
-        </p>
-        <h1 className="mt-5 text-[clamp(2.9rem,12vw,3.7rem)] font-normal leading-[0.98] tracking-[-0.065em] text-ink sm:text-[4.6rem] lg:text-[4.35rem] xl:text-[4.85rem]">
-          Help users.<br />{" "}
-          Build what<br />{" "}
-          <span className="text-clay-dark">matters.</span>
+    <section className="pt-16 text-center sm:pt-[104px]">
+      <div className={WRAP}>
+        <h1 className={`${display.className} mx-auto max-w-[14ch] text-[3.1rem] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-[4.6rem] lg:text-[5.5rem]`}>
+          The support agent that knows your product.
         </h1>
-        <p className="mt-6 max-w-[26rem] text-base leading-relaxed text-muted sm:text-lg">
-          Answer customers with AI and live chat, collect feedback in the same widget, and show users what you’re building next.
+        <p className="mx-auto mt-7 max-w-[620px] text-base leading-relaxed text-muted sm:text-[19px]">
+          Upstep answers customers from your docs and your own API, hands off to your team when it should, and turns every conversation into product insight. Open source, and live in minutes.
         </p>
         <StartForm />
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <span className="text-xs text-muted">Free feedback plan · No credit card</span>
-          <Link href="#support" className="text-xs font-semibold text-clay-dark underline-offset-4 hover:underline">
-            Explore Chat Support <span aria-hidden>↓</span>
-          </Link>
-        </div>
+        <p className="mt-4 text-[13px] text-faint">No credit card · Web, React Native &amp; Flutter · Self-host with Docker</p>
       </div>
-      <ProductPreview />
+      <div className={`${WRAP} mt-14 sm:mt-20`}>
+        <HeroInbox />
+      </div>
     </section>
   );
 }
 
 function StartForm({ inverse = false }: { inverse?: boolean }) {
   return (
-    <form action="/login" method="GET" className="mt-6 flex w-full max-w-[27rem] flex-col gap-2 min-[375px]:flex-row sm:mt-7">
+    <form
+      action="/login"
+      method="GET"
+      className={`mx-auto mt-10 flex max-w-[460px] flex-wrap gap-2 rounded-[28px] border p-1.5 sm:rounded-full ${inverse ? "border-canvas/20 bg-canvas/[0.06]" : "border-line-strong bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.12)]"}`}
+    >
       <input
         type="text"
         name="appName"
@@ -174,194 +147,199 @@ function StartForm({ inverse = false }: { inverse?: boolean }) {
         maxLength={80}
         required
         aria-label="Your product name"
-        className={`min-w-0 flex-1 rounded-lg border px-3.5 py-3 text-sm transition focus:border-clay focus:outline-none focus:ring-2 focus:ring-clay/30 ${inverse ? "border-white/25 bg-white/10 text-white placeholder:text-[#dfcfc8]" : "border-line-strong bg-card text-ink placeholder:text-faint"}`}
+        className={`min-h-[46px] min-w-0 flex-[1_1_180px] bg-transparent px-[18px] text-[15px] outline-none ${inverse ? "text-canvas placeholder:text-canvas/55" : "text-ink placeholder:text-faint"}`}
       />
-      <button type="submit" className={`${CTA_STYLE} shrink-0 ${inverse ? "bg-[#ffaf8d] text-[#26150e] hover:bg-[#ffc4ac]" : "bg-primary text-primary-fg hover:bg-primary/85"}`}>
-        Get started free <span aria-hidden>→</span>
+      <button type="submit" className={`${PILL} flex-auto sm:flex-none ${inverse ? "bg-canvas text-ink hover:bg-canvas/90" : "bg-primary text-primary-fg hover:bg-primary/85"}`}>
+        Get started free
       </button>
     </form>
   );
 }
 
-function Support() {
+function Facts() {
   return (
-    <section id="support" aria-labelledby="support-heading" className={`${CONTAINER} scroll-mt-24`}>
-      <div className="relative isolate grid overflow-hidden rounded-4xl bg-[#221b18] px-6 py-10 text-white sm:px-10 sm:py-14 lg:grid-cols-[0.94fr_1.06fr] lg:gap-16 lg:px-14 lg:py-16">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_95%_100%,#643724,transparent_72%)]" />
-        <div>
-          <p className={`${EYEBROW} !text-[#ffae8c]`}>Chat Support</p>
-          <h2 id="support-heading" className={`${HEADING} mt-4 !text-white`}>Help customers in the moment.</h2>
-          <ul className="mt-8 space-y-5">
-            {SUPPORT_FEATURES.map(({ icon, title, body }) => (
-              <li key={title} className="flex items-start gap-3.5">
-                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#ffae8c]/25 bg-[#ffae8c]/10 text-[#ffae8c]">
-                  <SupportIcon name={icon} />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold">{title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[#decbc2]">{body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link href="/guides/customer-support" className={`${CTA_STYLE} bg-[#ffaf8d] text-[#26150e] hover:bg-[#ffc4ac]`}>
-              Set up Chat Support <span aria-hidden>→</span>
-            </Link>
-            <Link href="#pricing" className="text-xs font-medium text-[#ead4c9] underline-offset-4 hover:underline">Included in Pro and Business</Link>
-          </div>
-        </div>
-
-        <figure className="mt-10 self-center rounded-2xl border border-white/15 bg-[#2a201c] p-4 shadow-[0_24px_54px_-22px_#130d0b] sm:p-6 lg:mt-0">
-          <figcaption className="flex items-center justify-between gap-2 border-b border-white/10 pb-4">
-            <div className="flex items-center gap-2 text-sm font-semibold">
-              <SupportIcon name="history" className="h-4 w-4 text-[#ffae8c]" /> Conversation history
+    <section className="pt-16 sm:pt-[72px]">
+      <div className={`${WRAP}`}>
+        <div className="grid grid-cols-2 border-y border-line lg:grid-cols-4">
+          {FACTS.map(([title, detail], index) => (
+            <div key={title} className={`py-6 sm:py-7 ${index % 2 ? "border-l border-line pl-5 sm:pl-6" : "pr-5"} ${index === 2 ? "border-t border-line lg:border-l lg:border-t-0 lg:pl-6" : ""} ${index === 3 ? "border-t border-line lg:border-t-0" : ""}`}>
+              <p className={`${display.className} text-lg font-semibold tracking-[-0.02em] sm:text-[22px]`}>{title}</p>
+              <p className="mt-1.5 text-sm text-muted">{detail}</p>
             </div>
-            <span className="rounded-md bg-white/10 px-2 py-1 text-[10px] text-[#ead4c9]">Example</span>
-          </figcaption>
-          <ol className="relative mt-5 space-y-4 before:absolute before:bottom-6 before:left-3.5 before:top-5 before:w-px before:bg-white/15">
-            <TimelineItem icon="message" title="AI replied with a source">
-              <p>Try narrowing the date range before exporting.</p>
-              <p className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-white/[0.08] px-2 py-1 text-[11px] text-[#ffb99d]">
-                <SupportIcon name="link" className="h-3 w-3" /> Exporting reports
-              </p>
-            </TimelineItem>
-            <TimelineItem icon="person" title="Alex took over the chat">
-              <p>I’ll reproduce the issue and follow up.</p>
-            </TimelineItem>
-            <TimelineItem icon="lock" title="Private ticket created">
-              <p><span className="font-mono text-[11px] text-[#ffb99d]">UP-1042</span> · Investigate stalled CSV export</p>
-            </TimelineItem>
-          </ol>
-        </figure>
-      </div>
-    </section>
-  );
-}
-
-function TimelineItem({ icon, title, children }: { icon: ComponentProps<typeof SupportIcon>["name"]; title: string; children: ReactNode }) {
-  return (
-    <li className="relative grid grid-cols-[1.75rem_minmax(0,1fr)] gap-3">
-      <span className="grid h-7 w-7 place-items-center rounded-full border border-[#76513e] bg-[#422b22] text-[#ffae8c]">
-        <SupportIcon name={icon} className="h-3.5 w-3.5" />
-      </span>
-      <div className="rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2.5 sm:px-3.5">
-        <p className="text-xs font-semibold text-white">{title}</p>
-        <div className="mt-1 text-xs leading-relaxed text-[#decbc2]">{children}</div>
-      </div>
-    </li>
-  );
-}
-
-function Product() {
-  return (
-    <section id="features" aria-labelledby="features-heading" className={`${CONTAINER} scroll-mt-24 py-16 sm:py-24`}>
-      <p className={EYEBROW}>Feedback &amp; roadmap</p>
-      <h2 id="features-heading" className={`${HEADING} mt-3 max-w-3xl`}>Build with your users.</h2>
-      <div className="mt-8 grid gap-5 md:grid-cols-2">
-        <article className="overflow-hidden rounded-3xl border border-line bg-card">
-          <div className="p-6 pb-5 sm:p-8 sm:pb-6">
-            <SupportIcon name="arrow" className="mb-4 h-5 w-5 text-clay-dark" />
-            <h3 className="text-xl font-semibold tracking-tight text-ink">Prioritise ideas with votes.</h3>
-            <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">Collect feature requests and bugs inside your app. When ideas come up in chat, customers can vote on a match or submit a new request.</p>
-            <TextLink href="/feedback-board">Explore feedback boards</TextLink>
-          </div>
-          <div className="border-t border-clay/10 bg-clay-tint px-6 py-5 sm:px-8">
-            <div aria-hidden className="overflow-hidden rounded-xl border border-clay/15 bg-card shadow-soft">
-              <div className="flex items-center gap-3 border-b border-line px-3.5 py-3 text-sm">
-                <span className="rounded-md bg-clay-tint px-2 py-1 font-mono text-xs font-semibold text-clay-dark">↑ 42</span>
-                <span className="font-medium text-ink">Save a dashboard filter</span>
-              </div>
-              <div className="flex items-center gap-3 px-3.5 py-3 text-sm">
-                <span className="rounded-md bg-surface px-2 py-1 font-mono text-xs font-semibold text-muted">↑ 24</span>
-                <span className="font-medium text-ink">Export reports as PDF</span>
-              </div>
-            </div>
-          </div>
-        </article>
-        <article className="overflow-hidden rounded-3xl border border-line bg-card">
-          <div className="p-6 pb-5 sm:p-8 sm:pb-6">
-            <SupportIcon name="check" className="mb-4 h-5 w-5 text-clay-dark" />
-            <h3 className="text-xl font-semibold tracking-tight text-ink">Share what’s shipping.</h3>
-            <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">Triage work with statuses, labels and assignees, then publish the updates your customers should see on your roadmap.</p>
-            <TextLink href="/guides/how-to-build-a-public-roadmap">Learn to publish a roadmap</TextLink>
-          </div>
-          <div className="border-t border-line bg-[#eaece4] px-6 py-5 dark:bg-[#18201b] sm:px-8">
-            <div aria-hidden className="grid grid-cols-2 gap-2.5">
-              <div className="min-w-0 rounded-xl border border-line bg-card px-3 py-3 shadow-soft sm:px-4">
-                <p className="mb-2 text-xs font-semibold text-info">● In progress</p>
-                <p className="rounded-md bg-surface p-2 text-xs font-medium text-ink">Save a dashboard filter</p>
-              </div>
-              <div className="min-w-0 rounded-xl border border-line bg-card px-3 py-3 shadow-soft sm:px-4">
-                <p className="mb-2 text-xs font-semibold text-success">● Shipped</p>
-                <p className="rounded-md bg-surface p-2 text-xs font-medium text-ink">CSV exports</p>
-              </div>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-  );
-}
-
-function TextLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link href={href} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-clay-dark underline-offset-4 hover:underline">
-      {children} <span aria-hidden>→</span>
-    </Link>
-  );
-}
-
-function Setup() {
-  return (
-    <section id="how" aria-labelledby="setup-heading" className="scroll-mt-16 border-y border-line bg-card">
-      <div className={`${CONTAINER} py-14 sm:py-20`}>
-        <p className={EYEBROW}>How it works</p>
-        <h2 id="setup-heading" className={`${HEADING} mt-3`}>One widget for both.</h2>
-        <ol className="mt-8 grid gap-x-8 gap-y-6 md:grid-cols-3">
-          {SETUP_STEPS.map(({ icon, title, body }, index) => (
-            <li key={title} className="border-t border-line pt-5">
-              <div className="flex items-center justify-between">
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-clay-tint text-clay-dark">
-                  <SupportIcon name={icon} className="h-4 w-4" />
-                </span>
-                <span className="font-mono text-xs text-faint">0{index + 1}</span>
-              </div>
-              <h3 className="mt-4 text-base font-semibold text-ink">{title}</h3>
-              <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">{body}</p>
-            </li>
           ))}
-        </ol>
+        </div>
       </div>
     </section>
   );
 }
 
-function Developer() {
+function SectionIntro({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id="integrate" aria-labelledby="integration-heading" className={`${CONTAINER} scroll-mt-16 pt-16 sm:pt-24`}>
-      <div className="grid items-center gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-        <div>
-          <p className={EYEBROW}>Integrate</p>
-          <h2 id="integration-heading" className={`${HEADING} mt-3`}>Add Upstep to your app.</h2>
-          <p className="mt-4 max-w-sm leading-relaxed text-muted">
-            Use one script tag on your website or integrate with a JavaScript, React, React Native or Flutter SDK.
-          </p>
-          <TextLink href="/guides">Browse developer guides</TextLink>
-        </div>
-        <div className="min-w-0"><CodeShowcase /></div>
+    <div className="flex flex-wrap items-end justify-between gap-6">
+      <h2 id={id} className={`${H2} max-w-[15ch]`}>{title}</h2>
+      <p className="max-w-[380px] text-[17px] leading-relaxed text-muted">{children}</p>
+    </div>
+  );
+}
+
+function Tile({ title, body, children }: { title: string; body: string; children: ReactNode }) {
+  return (
+    <article className="flex flex-col gap-6 rounded-[22px] border border-line bg-surface p-7 sm:p-8">
+      <div>
+        <h3 className={`${display.className} text-[22px] font-semibold tracking-[-0.02em]`}>{title}</h3>
+        <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{body}</p>
       </div>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <article id="mcp" className="scroll-mt-24 rounded-2xl border border-line bg-card p-5 sm:p-6">
-          <h3 className="text-base font-semibold text-ink">Built-in MCP server</h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted">Connect Codex, Claude Code or Cursor to your board so your coding agent can triage feedback, update tasks and post replies.</p>
-          <TextLink href="/guides/product-feedback-mcp">Connect an MCP client</TextLink>
-        </article>
-        <article id="open-source" className="scroll-mt-24 rounded-2xl border border-line bg-card p-5 sm:p-6">
-          <h3 className="text-base font-semibold text-ink">Open source and self-hostable</h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted">Run the dashboard, support inbox, feedback boards and MCP server on your own infrastructure with Docker Compose.</p>
-          <TextLink href="https://github.com/TheBugEater/upstep#self-host-in-two-minutes">View self-hosting docs</TextLink>
-        </article>
+      <div className="mt-auto">{children}</div>
+    </article>
+  );
+}
+
+function Agent() {
+  return (
+    <section id="agent" aria-labelledby="agent-heading" className="scroll-mt-20 pt-24 sm:pt-32">
+      <div className={WRAP}>
+        <SectionIntro id="agent-heading" title="More than a chatbot. A teammate that does the work.">
+          Train it on your product in an afternoon. It answers, checks real account data, and knows when to step aside.
+        </SectionIntro>
+        <div className="mt-14 grid gap-5 md:grid-cols-3">
+          <Tile title="Learns your product" body="Point it at your website. You review every page it learns, and each answer cites its source.">
+            <div className="divide-y divide-line rounded-[14px] border border-line bg-card text-[13px]">
+              {[["/docs/exporting-reports", "Learned", "text-success"], ["/docs/team-and-roles", "Learned", "text-success"], ["/pricing", "Review", "text-warning"]].map(([path, state, tone]) => (
+                <div key={path} className="flex justify-between gap-3 px-3.5 py-3"><span className="truncate">{path}</span><span className={`font-medium ${tone}`}>{state}</span></div>
+              ))}
+            </div>
+          </Tile>
+          <Tile title="Checks real account data" body="Connect your own API. The agent looks up plans, orders and usage for the customer it’s talking to.">
+            <div className="rounded-[14px] bg-[#0a0a0a] p-4 font-mono text-xs leading-[1.8] text-[#d4d4d4] dark:border dark:border-line">
+              <p><span className="text-[#FF9270]">GET</span> /accounts/<span className="text-[#9fd4a8]">{"{customer_id}"}</span></p>
+              <p className="text-[#8a8a8a]">200 · 142 ms</p>
+              <p>plan: <span className="text-[#9fd4a8]">&quot;Pro&quot;</span>, seats: <span className="text-[#9fd4a8]">8</span></p>
+            </div>
+          </Tile>
+          <Tile title="Knows when to hand off" body="When a question needs a person, it brings in whoever is online, with a summary so nobody starts from zero.">
+            <div className="rounded-[14px] border border-line bg-card p-3.5 text-[13px] leading-relaxed">
+              <p className="font-semibold">Handed to Alex</p>
+              <p className="mt-1.5 text-muted">Customer reports export stuck at 90%. Already tried a smaller date range. Account is on Pro.</p>
+            </div>
+          </Tile>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Inbox() {
+  return (
+    <section id="support" aria-labelledby="support-heading" className="scroll-mt-20 py-24 sm:py-32">
+      <div className={WRAP}>
+        <div className="flex flex-wrap items-center gap-14 rounded-[28px] bg-ink px-6 py-12 text-canvas sm:px-12 sm:py-16 lg:gap-16 lg:px-16 lg:py-[72px]">
+          <div className="min-w-0 flex-[1_1_380px]">
+            <h2 id="support-heading" className={H2}>Your team stays in control.</h2>
+            <p className="mt-6 max-w-[440px] text-[17px] leading-relaxed text-canvas/65">
+              The agent handles the repeat questions. Your team works the rest from one shared inbox, with the full story in front of them.
+            </p>
+            <ol className="mt-10 border-t border-canvas/15">
+              {INBOX_POINTS.map(([title, text], index) => (
+                <li key={title} className="flex gap-5 border-b border-canvas/15 py-5">
+                  <span className="pt-0.5 font-mono text-[13px] text-[#FF7A50] dark:text-[#C9481F]">0{index + 1}</span>
+                  <div>
+                    <p className="font-semibold">{title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-canvas/65">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-9 flex flex-wrap items-center gap-x-4 gap-y-3">
+              <Link href="/guides/customer-support" className={`${PILL} bg-canvas text-ink hover:bg-canvas/90`}>Set up your agent</Link>
+              <span className="text-[13px] text-canvas/55">Included in Pro and Business</span>
+            </div>
+          </div>
+
+          <div className="flex min-w-0 flex-[1_1_340px] justify-center">
+            <div role="img" aria-label="Chat widget showing an AI answer with a source link and a Talk to a person option" className="w-full max-w-[380px] overflow-hidden rounded-[20px] bg-canvas text-ink shadow-[0_40px_80px_-20px_rgba(0,0,0,0.6)]">
+              <div className="flex items-center gap-3 border-b border-line px-[22px] py-5">
+                <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-primary text-sm font-semibold text-primary-fg">A</span>
+                <div><p className="text-[15px] font-semibold">Acme Support</p><p className="text-xs text-success">● Team online</p></div>
+              </div>
+              <div className="flex flex-col gap-3.5 bg-surface p-[22px] text-sm leading-relaxed">
+                <p className="max-w-[82%] self-end rounded-[14px_14px_4px_14px] bg-primary px-3.5 py-2.5 text-primary-fg">How do I add a teammate?</p>
+                <div className="max-w-[88%] self-start rounded-[14px_14px_14px_4px] border border-line bg-card px-3.5 py-3">
+                  Open <b>Settings → Team</b>, then choose <b>Invite</b>. Read-only seats are available on every plan.
+                  <p className="mt-2.5 border-t border-line pt-2.5 text-xs font-medium text-clay">↗ Managing your team</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {["That helped", "Talk to a person"].map((chip) => <span key={chip} className="rounded-full border border-line-strong bg-card px-3 py-[7px] text-xs font-medium">{chip}</span>)}
+                </div>
+              </div>
+              <p className="border-t border-line px-[22px] py-3.5 text-[13px] text-faint">Ask a question…</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Feedback() {
+  return (
+    <section id="features" aria-labelledby="features-heading" className="scroll-mt-20 pb-24 sm:pb-32">
+      <div className={WRAP}>
+        <SectionIntro id="features-heading" title="Every conversation makes the product better.">
+          When customers ask for something you don’t have, the agent offers to log it. Requests land on your board with votes, and your roadmap shows what shipped.
+        </SectionIntro>
+        <div className="mt-14 grid gap-5 md:grid-cols-2">
+          <Tile title="Prioritise with votes" body="When an idea comes up in chat, customers vote on the match or file a new one.">
+            <div className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-card text-sm">
+              {[["42", "Save a dashboard filter", true], ["24", "Export reports as PDF", false], ["11", "Slack notifications", false]].map(([votes, title, top]) => (
+                <div key={String(title)} className="flex items-center gap-3.5 px-4 py-3.5">
+                  <span className={`min-w-[46px] rounded-lg border py-[5px] text-center font-semibold ${top ? "border-primary bg-primary text-primary-fg" : "border-line-strong"}`}>▲ {votes}</span>
+                  <span className="font-medium">{title}</span>
+                </div>
+              ))}
+            </div>
+            <MoreLink href="/feedback-board">Explore feedback boards</MoreLink>
+          </Tile>
+          <Tile title="A roadmap people trust" body="Triage with statuses, labels and assignees. Publish only what you choose to share.">
+            <div className="grid grid-cols-3 gap-2.5 text-[13px]">
+              {[["Planned", "text-muted", ["PDF export", "Slack alerts"]], ["In progress", "text-info", ["Saved filters"]], ["Shipped", "text-success", ["CSV exports", "Dark mode"]]].map(([label, tone, items]) => (
+                <div key={String(label)} className="flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-card p-3">
+                  <p className={`font-semibold ${tone}`}>{label}</p>
+                  {(items as string[]).map((item) => <p key={item} className="truncate rounded-lg border border-line px-2 py-2">{item}</p>)}
+                </div>
+              ))}
+            </div>
+            <MoreLink href="/guides/how-to-build-a-public-roadmap">Learn to publish a roadmap</MoreLink>
+          </Tile>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function MoreLink({ href, children }: { href: string; children: ReactNode }) {
+  return <Link href={href} className="mt-6 inline-block border-b border-ink pb-0.5 text-sm font-semibold hover:border-clay hover:text-clay">{children}</Link>;
+}
+
+function Developers() {
+  return (
+    <section id="integrate" aria-labelledby="integrate-heading" className="scroll-mt-20 border-y border-line bg-surface py-24 sm:py-[120px]">
+      <div className={`${WRAP} flex flex-wrap items-center gap-14 lg:gap-16`}>
+        <div className="min-w-0 flex-[1_1_340px]">
+          <h2 id="integrate-heading" className={H2}>Live in your app in five minutes.</h2>
+          <p className="mt-6 max-w-[420px] text-[17px] leading-relaxed text-muted">
+            One script tag on the web, or native SDKs for React, React Native and Flutter. Your coding agent can work the board through MCP.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-2.5">
+            {["JavaScript", "React", "React Native", "Flutter", "MCP server"].map((sdk) => (
+              <span key={sdk} className="rounded-full border border-line-strong bg-card px-3.5 py-2 text-[13px] font-medium">{sdk}</span>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+            <MoreLink href="/guides">Read the developer guides</MoreLink>
+            <MoreLink href="https://github.com/TheBugEater/upstep#self-host-in-two-minutes">Self-host with Docker</MoreLink>
+          </div>
+        </div>
+        <div className="min-w-0 flex-[1_1_480px]"><CodeShowcase /></div>
       </div>
     </section>
   );
@@ -369,17 +347,17 @@ function Developer() {
 
 function Questions() {
   return (
-    <section aria-labelledby="faq-heading" className="border-y border-line bg-card">
-      <div className={`${CONTAINER} grid gap-7 py-14 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16`}>
-        <h2 id="faq-heading" className={HEADING}>Common questions.</h2>
-        <div className="divide-y divide-line border-y border-line">
-          {FAQS.map(({ question, answer }) => (
-            <details key={question} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-semibold text-ink hover:text-clay-dark [&::-webkit-details-marker]:hidden">
+    <section aria-labelledby="faq-heading" className="pb-24 sm:pb-32">
+      <div className={`${WRAP} flex flex-wrap gap-10 lg:gap-16`}>
+        <h2 id="faq-heading" className={`${H2} flex-[1_1_300px]`}>Questions, answered.</h2>
+        <div className="min-w-0 flex-[2_1_520px] border-t border-line">
+          {FAQS.map(({ question, answer }, index) => (
+            <details key={question} open={index === 0} className="group border-b border-line">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[17px] font-semibold hover:text-clay [&::-webkit-details-marker]:hidden">
                 {question}
-                <SupportIcon name="chevron" className="h-4 w-4 shrink-0 text-clay-dark group-open:rotate-180" />
+                <span aria-hidden className="text-[22px] font-normal transition group-open:rotate-45">+</span>
               </summary>
-              <p className="pb-4 pr-5 text-sm leading-relaxed text-muted">{answer}</p>
+              <p className="pb-6 pr-10 text-[15px] leading-relaxed text-muted">{answer}</p>
             </details>
           ))}
         </div>
@@ -390,13 +368,17 @@ function Questions() {
 
 function FinalCTA() {
   return (
-    <section aria-labelledby="get-started-heading" className={`${CONTAINER} py-14 sm:py-20`}>
-      <div className="grid items-center gap-x-12 rounded-3xl bg-[#2a1d17] bg-[radial-gradient(ellipse_at_100%_110%,#673420,transparent_65%)] p-6 sm:p-10 lg:grid-cols-[1fr_0.9fr]">
-        <div>
-          <h2 id="get-started-heading" className="text-4xl leading-tight tracking-[-0.05em] text-white sm:text-5xl">Bring Upstep to your product.</h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#ead4c9]">Start collecting feedback for free. Add Chat Support on Pro or Business.</p>
+    <section aria-labelledby="get-started-heading" className="pb-24">
+      <div className={WRAP}>
+        <div className="rounded-[28px] bg-ink px-6 py-20 text-center text-canvas sm:py-24">
+          <h2 id="get-started-heading" className={`${display.className} mx-auto max-w-[14ch] text-[2.6rem] font-semibold leading-none tracking-[-0.045em] sm:text-[4rem]`}>
+            Put your support agent to work today.
+          </h2>
+          <p className="mx-auto mt-6 max-w-[460px] text-[17px] leading-relaxed text-canvas/65">
+            Connect your website, review what it learned, and go live in minutes.
+          </p>
+          <StartForm inverse />
         </div>
-        <div className="lg:[&>form]:mt-0"><StartForm inverse /></div>
       </div>
     </section>
   );

@@ -147,7 +147,7 @@ export const inputCls =
   "w-full text-sm rounded-xl border border-line bg-surface px-3 py-2 text-ink placeholder:text-faint focus:outline-none focus:border-clay/50 transition";
 
 export const btnPrimary =
-  "px-4 py-2 rounded-xl bg-primary text-primary-fg text-sm font-medium hover:bg-primary/85 disabled:opacity-40 transition";
+  "px-4 py-2 rounded-full bg-primary text-primary-fg text-sm font-semibold hover:bg-primary/85 disabled:opacity-40 transition";
 
 export const btnGhost =
   "px-4 py-2 rounded-xl border border-line text-sm text-muted hover:text-ink transition";

@@ -13,8 +13,10 @@ export const MCP_TASK_WORKFLOW =
   "Comments may be customer-visible: keep completion notes suitable for that audience and exclude secrets. Other progress comments require a user request.";
 
 export function mcpInstructions(projectName: string, actor?: { id: string; name: string; role: string } | null) {
-  return `Feedback inbox and task board for the project ${JSON.stringify(projectName)}. ` +
-    "Use get_project_overview first to see what's inside and list_feedback to browse by votes. " +
+  return `Upstep project ${JSON.stringify(projectName)}: an AI support agent that answers this product's customers, plus the board where their problems and requests become work. ` +
+    "The board holds private tickets created from support chats (bugs and account issues the agent or a teammate escalated) alongside feedback and feature requests that customers vote on. " +
+    "Use get_project_overview first to see what's inside, then list_feedback to browse; sort by votes to see what customers ask for most. " +
+    "When a task came from a support chat, its customer is waiting on the fix: treat it as higher priority than an idea with the same votes unless the user says otherwise. " +
     (actor
       ? `Authenticated teammate: ${JSON.stringify({ id: actor.id, name: actor.name, role: actor.role })}. Personal credentials use this teammate's name for comments; author_name cannot impersonate another person. New tasks default to this teammate and list_feedback defaults to their tasks. Set assignee_id=all to browse the entire project, me to filter or assign to yourself, or a teammate id to assign work; null means unassigned. Before taking work, read its assignment and do not take over another teammate's task without instruction. Creating boards and columns requires owner or admin access. `
       : "This is a legacy shared project key. It does not identify an individual teammate. Use personal keys for named comments, personal task lists, and independent key revocation. ") +

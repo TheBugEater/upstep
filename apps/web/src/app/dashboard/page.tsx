@@ -2,8 +2,12 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { getPlan, formatLimit, isUnlimited } from "@/lib/plans";
 import { createProjectWithDefaults } from "@/lib/projects";
+
+const DAY = 24 * 60 * 60_000;
+const DAY_LABEL = new Intl.DateTimeFormat("en", { weekday: "short" });
 
 export default async function DashboardPage({
   searchParams,
@@ -12,6 +16,7 @@ export default async function DashboardPage({
 }) {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
+  const userId = session.user.id;
 
   // Visitors who typed an app name into the landing page CTA land here right
   // after their first OAuth sign-in. Turn that into their first project so
@@ -19,9 +24,9 @@ export default async function DashboardPage({
   // first-time accounts only so reloading this URL can't spawn duplicates.
   const { newProject } = await searchParams;
   if (newProject?.trim()) {
-    const existingCount = await db.project.count({ where: { ownerId: session.user.id } });
+    const existingCount = await db.project.count({ where: { ownerId: userId } });
     if (existingCount === 0) {
-      const project = await createProjectWithDefaults(newProject.trim().slice(0, 80), session.user.id);
+      const project = await createProjectWithDefaults(newProject.trim().slice(0, 80), userId);
       redirect(`/dashboard/projects/${project.id}`);
     }
     redirect("/dashboard");
@@ -29,156 +34,334 @@ export default async function DashboardPage({
 
   const [projects, user] = await Promise.all([
     db.project.findMany({
-      where: { ownerId: session.user.id },
-      orderBy: { createdAt: "desc" },
-      include: { _count: { select: { feedback: true } } },
+      where: { OR: [{ ownerId: userId }, { members: { some: { userId } } }] },
+      orderBy: { updatedAt: "desc" },
+      select: {
+        id: true,
+        name: true,
+        ownerId: true,
+        updatedAt: true,
+        supportConfig: { select: { enabled: true, crawlGeneration: true } },
+        _count: { select: { feedback: true } },
+      },
     }),
-    db.user.findUnique({ where: { id: session.user.id }, select: { plan: true } }),
+    db.user.findUnique({ where: { id: userId }, select: { name: true, plan: true } }),
   ]);
 
-  // Aggregate per-status counts and vote totals across all projects at once
-  const projectIds = projects.map((p) => p.id);
-  const [feedbackCounts, voteTotals] = projectIds.length
-    ? await Promise.all([
-        db.feedback.groupBy({
-          by: ["projectId", "status"],
-          _count: { id: true },
-          where: { projectId: { in: projectIds } },
-        }),
-        db.feedback.groupBy({
-          by: ["projectId"],
-          _sum: { upvotes: true },
-          where: { projectId: { in: projectIds } },
-        }),
-      ])
-    : [[], []];
-
-  type CountMap = Record<string, Record<string, number>>;
-  const countMap: CountMap = {};
-  for (const row of feedbackCounts) {
-    if (!countMap[row.projectId]) countMap[row.projectId] = {};
-    countMap[row.projectId]![row.status] = row._count.id;
-  }
-  const votesMap: Record<string, number> = {};
-  for (const row of voteTotals) votesMap[row.projectId] = row._sum.upvotes ?? 0;
-
-  const totalFeedback = projects.reduce((n, p) => n + p._count.feedback, 0);
-  const totalVotes = Object.values(votesMap).reduce((n, v) => n + v, 0);
   const plan = getPlan(user?.plan);
-  const atProjectLimit = projects.length >= plan.projectLimit;
+  const ownedCount = projects.filter((p) => p.ownerId === userId).length;
+  const atProjectLimit = ownedCount >= plan.projectLimit;
+  const firstName = user?.name?.trim().split(/\s+/)[0];
 
-  const openTotal = Object.values(countMap).reduce((sum, counts) => sum + (counts.OPEN ?? 0), 0);
-  const activeTotal = Object.values(countMap).reduce((sum, counts) => sum + (counts.IN_PROGRESS ?? 0), 0);
-  const pendingTotal = Object.values(countMap).reduce((sum, counts) => sum + (counts.PENDING ?? 0), 0);
+  if (projects.length === 0) {
+    return (
+      <Page>
+        <Header title={firstName ? `Welcome, ${firstName}` : "Welcome to Upstep"} subtitle="Create a project to put your support agent to work." />
+        <EmptyState />
+      </Page>
+    );
+  }
+
+  const ids = projects.map((p) => p.id);
+  const now = Date.now();
+  const since = new Date(now - 7 * DAY);
+  const before = new Date(now - 14 * DAY);
+  const inProjects = { projectId: { in: ids } };
+
+  const [recent, previousCount, waiting, openTickets, gaps, requests, connectors, knowledge] = await Promise.all([
+    db.supportConversation.findMany({
+      where: { ...inProjects, createdAt: { gte: since } },
+      select: { createdAt: true, state: true, _count: { select: { messages: { where: { role: "AGENT" } } } } },
+    }),
+    db.supportConversation.count({ where: { ...inProjects, createdAt: { gte: before, lt: since } } }),
+    db.supportConversation.findMany({
+      where: { ...inProjects, state: "WAITING" },
+      orderBy: { updatedAt: "asc" },
+      take: 5,
+      select: {
+        id: true,
+        projectId: true,
+        updatedAt: true,
+        customer: { select: { name: true, email: true } },
+        project: { select: { name: true } },
+        messages: { where: { role: "CUSTOMER" }, orderBy: { createdAt: "desc" }, take: 1, select: { content: true } },
+      },
+    }),
+    db.supportConversation.count({ where: { ...inProjects, ticketId: { not: null }, ticket: { status: { not: "DONE" } } } }),
+    db.supportMessage.findMany({
+      where: {
+        role: "ASSISTANT",
+        createdAt: { gte: new Date(now - 30 * DAY) },
+        conversation: inProjects,
+        metadata: { path: ["escalationReason"], equals: "unresolved" },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 4,
+      select: { id: true, metadata: true, conversationId: true, conversation: { select: { projectId: true } } },
+    }),
+    db.feedback.findMany({
+      where: { ...inProjects, status: { in: ["OPEN", "IN_PROGRESS"] } },
+      orderBy: { upvotes: "desc" },
+      take: 3,
+      select: { id: true, title: true, upvotes: true, projectId: true },
+    }),
+    db.supportConnector.count({ where: { ...inProjects, enabled: true } }),
+    Promise.all(
+      projects
+        .filter((p) => p.supportConfig)
+        .map((p) => db.supportKnowledgePage.count({ where: { projectId: p.id, generation: p.supportConfig!.crawlGeneration } })),
+    ),
+  ]);
+
+  const waitingCount = waiting.length === 5
+    ? await db.supportConversation.count({ where: { ...inProjects, state: "WAITING" } })
+    : waiting.length;
+  const total = recent.length;
+  const byAgent = recent.filter((c) => c._count.messages === 0 && c.state !== "WAITING").length;
+  const resolvedPct = total ? Math.round((byAgent / total) * 100) : null;
+  const change = previousCount ? Math.round(((total - previousCount) / previousCount) * 100) : null;
+  const pagesLearned = knowledge.reduce((sum, n) => sum + n, 0);
+  const liveAgents = projects.filter((p) => p.supportConfig?.enabled).length;
+
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const start = new Date(now - (6 - i) * DAY);
+    start.setHours(0, 0, 0, 0);
+    const end = start.getTime() + DAY;
+    const inDay = recent.filter((c) => c.createdAt.getTime() >= start.getTime() && c.createdAt.getTime() < end);
+    const team = inDay.filter((c) => c._count.messages > 0 || c.state === "WAITING").length;
+    return { label: DAY_LABEL.format(start), agent: inDay.length - team, team };
+  });
+  const peak = Math.max(1, ...days.map((d) => d.agent + d.team));
+
+  const gapItems = gaps.flatMap((m) => {
+    const summary = (m.metadata as { issueSummary?: unknown } | null)?.issueSummary;
+    return typeof summary === "string" && summary.trim()
+      ? [{ id: m.id, summary: summary.trim(), href: `/dashboard/projects/${m.conversation.projectId}?tab=support&view=knowledge` }]
+      : [];
+  });
+  const inboxHref = `/dashboard/projects/${waiting[0]?.projectId ?? projects[0]!.id}?tab=support`;
 
   return (
-    <div className="min-h-screen px-4 py-6 sm:px-6 lg:px-8 lg:py-8 2xl:px-10">
-      <div className="flex flex-wrap items-start justify-between gap-5">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-[-0.03em] text-ink">Overview</h1>
-          <p className="mt-1 text-sm text-muted">Feedback activity across your workspace.</p>
-        </div>
-        {atProjectLimit ? (
-          <Link href="/dashboard/billing" className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-fg shadow-soft transition hover:opacity-90">Upgrade to add a project <span aria-hidden>→</span></Link>
-        ) : (
-          <Link href="/dashboard/projects/new" className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-fg shadow-soft transition hover:bg-primary/85"><span className="text-lg leading-none">+</span> New project</Link>
-        )}
+    <Page>
+      <Header
+        title={firstName ? `Welcome back, ${firstName}` : "Welcome back"}
+        subtitle={summaryLine(total, byAgent, waitingCount)}
+        actions={
+          <>
+            <span className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-3.5 text-[13px] font-medium text-ink">
+              <span className={`h-2 w-2 rounded-full ${liveAgents ? "bg-success" : "bg-line-strong"}`} />
+              {liveAgents ? `Agent live${projects.length > 1 ? ` in ${liveAgents} of ${projects.length}` : ""}` : "Agent off"}
+            </span>
+            <Link href={inboxHref} className="inline-flex h-10 items-center rounded-full bg-primary px-[18px] text-sm font-semibold text-primary-fg transition hover:bg-primary/85">Open inbox</Link>
+          </>
+        }
+      />
+
+      <div className="mt-8 grid grid-cols-2 overflow-hidden rounded-[18px] border border-line bg-card lg:grid-cols-4">
+        <Metric label="Conversations" value={total.toLocaleString()} detail={change === null ? "Last 7 days" : `${change >= 0 ? "+" : ""}${change}% vs last week`} positive={change !== null && change >= 0} />
+        <Metric label="Resolved by agent" value={resolvedPct === null ? "–" : `${resolvedPct}%`} detail={`${byAgent} without a teammate`} className="border-l" />
+        <Metric label="Waiting for your team" value={waitingCount.toLocaleString()} detail={waitingCount ? "Oldest first below" : "All caught up"} attention={waitingCount > 0} className="border-t lg:border-l lg:border-t-0" />
+        <Metric label="Open tickets" value={openTickets.toLocaleString()} detail="From support chats" className="border-l border-t lg:border-t-0" />
       </div>
 
-      <div className="mt-7 grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-card sm:grid-cols-4 sm:divide-x sm:divide-line">
-        <Metric label="Feedback" value={totalFeedback} detail={`${projects.length} project${projects.length === 1 ? "" : "s"}`} />
-        <Metric label="Open" value={openTotal} detail="Needs triage" />
-        <Metric label="In progress" value={activeTotal} detail="Being worked on" />
-        <Metric label="Votes" value={totalVotes} detail="Total upvotes" />
-      </div>
-
-      <div className="mt-7 grid gap-6 2xl:grid-cols-[minmax(0,1fr)_280px]">
-        <section className="min-w-0">
-          <div className="mb-4 flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-sm font-semibold text-ink">Projects</h2>
-              <p className="mt-0.5 text-xs text-faint">Open a project to manage its feedback.</p>
-            </div>
-            <Link href="/dashboard/billing" className="rounded-full border border-line bg-card px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted hover:border-clay/30 hover:text-clay">{plan.name} · {projects.length}{isUnlimited(plan.projectLimit) ? "" : `/${formatLimit(plan.projectLimit)}`}</Link>
-          </div>
-
-          {projects.length === 0 ? <EmptyState /> : (
-            <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-soft">
-              <div className="hidden grid-cols-[minmax(220px,1.5fr)_minmax(260px,1fr)_110px_132px] gap-4 border-b border-line bg-surface/60 px-5 py-3 text-[10px] font-bold uppercase tracking-[0.14em] text-faint md:grid">
-                <span>Project</span><span>Progress</span><span>Votes</span><span className="text-right">Quick actions</span>
-              </div>
-              {projects.map((p, i) => {
-              const counts = countMap[p.id] ?? {};
-              const openCount = counts["OPEN"] ?? 0;
-              const inProgressCount = counts["IN_PROGRESS"] ?? 0;
-              const doneCount = counts["DONE"] ?? 0;
-              const pendingCount = counts["PENDING"] ?? 0;
-              const total = p._count.feedback;
-              const votes = votesMap[p.id] ?? 0;
-              const barTotal = Math.max(openCount + inProgressCount + doneCount, 1);
-
-                return <div key={p.id} className="group relative grid gap-4 border-b border-line px-4 py-4 last:border-0 hover:bg-surface/45 md:grid-cols-[minmax(220px,1.5fr)_minmax(260px,1fr)_110px_132px] md:items-center md:px-5 animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
-                  <Link href={`/dashboard/projects/${p.id}`} className="absolute inset-0" aria-label={`Open ${p.name}`} />
-                  <div className="relative pointer-events-none flex min-w-0 items-center gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-clay/15 bg-clay/10 font-serif text-lg text-clay">{p.name[0]?.toUpperCase() ?? "P"}</span>
-                    <span className="min-w-0"><span className="flex items-center gap-2"><span className="truncate text-sm font-bold text-ink">{p.name}</span>{pendingCount > 0 && <span className="rounded-full bg-clay px-1.5 py-0.5 text-[9px] font-bold text-clay-fg">{pendingCount} new</span>}</span><span className="mt-0.5 block text-[11px] text-faint">{total} feedback · Updated {new Date(p.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></span>
-                  </div>
-                  <div className="pointer-events-none relative">
-                    <div className="mb-2 flex h-1.5 overflow-hidden rounded-full bg-surface"><span className="bg-warning" style={{ width: `${(openCount / barTotal) * 100}%` }} /><span className="bg-info" style={{ width: `${(inProgressCount / barTotal) * 100}%` }} /><span className="bg-success" style={{ width: `${(doneCount / barTotal) * 100}%` }} /></div>
-                    <div className="flex gap-3"><Stat dot="bg-warning" n={openCount} label="open" /><Stat dot="bg-info" n={inProgressCount} label="active" /><Stat dot="bg-success" n={doneCount} label="done" /></div>
-                  </div>
-                  <div className="pointer-events-none relative flex items-center gap-2 text-sm font-bold text-ink"><span className="text-xs text-clay">▲</span>{votes.toLocaleString()}</div>
-                  <div className="relative z-10 flex justify-end gap-1.5"><Link href={`/dashboard/projects/${p.id}?tab=mcp`} className="rounded-lg border border-line bg-card px-2.5 py-1.5 text-[10px] font-bold text-muted hover:border-clay/30 hover:text-clay">✦ MCP</Link><Link href={`/dashboard/projects/${p.id}`} className="rounded-lg bg-primary px-2.5 py-1.5 text-[10px] font-bold text-primary-fg">Open →</Link></div>
-                </div>;
+      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Card title="Waiting for your team" action={<Link href={inboxHref} className="text-[13px] font-semibold text-muted hover:text-ink">View all</Link>} flush>
+          {waiting.length === 0 ? (
+            <p className="px-6 pb-6 text-sm text-muted">Nobody is waiting. Your agent is handling new conversations.</p>
+          ) : (
+            <ul className="divide-y divide-line border-t border-line">
+              {waiting.map((c) => {
+                const who = c.customer.name || c.customer.email || "Visitor";
+                const href = `/dashboard/projects/${c.projectId}?tab=support&conversation=${c.id}`;
+                return (
+                  <li key={c.id} className="flex items-start gap-4 px-6 py-[18px]">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-raised text-[13px] font-semibold text-ink">{initials(who)}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex justify-between gap-3">
+                        <span className="truncate font-semibold text-ink">{who}{projects.length > 1 && <span className="font-normal text-faint"> · {c.project.name}</span>}</span>
+                        <span className="shrink-0 text-xs font-semibold text-clay">Waiting {since_(c.updatedAt, now)}</span>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted">{c.messages[0]?.content ?? "Asked for a person."}</p>
+                    </div>
+                    <Link href={href} className="inline-flex h-9 shrink-0 items-center rounded-full border border-line-strong px-3.5 text-[13px] font-semibold text-ink transition hover:bg-surface">Reply</Link>
+                  </li>
+                );
               })}
-            </div>
+            </ul>
           )}
-        </section>
+        </Card>
 
-        <aside className="space-y-4">
-          <div className="rounded-xl border border-line bg-card p-4">
-            <h2 className="text-sm font-semibold text-ink">Needs attention</h2>
-            <div className="mt-3 divide-y divide-line border-y border-line"><div className="flex items-center justify-between py-2.5 text-xs"><span className="text-muted">Pending review</span><span className={pendingTotal ? "font-semibold text-clay" : "font-medium text-faint"}>{pendingTotal}</span></div><div className="flex items-center justify-between py-2.5 text-xs"><span className="text-muted">Open requests</span><span className="font-medium text-ink">{openTotal}</span></div><div className="flex items-center justify-between py-2.5 text-xs"><span className="text-muted">In progress</span><span className="font-medium text-ink">{activeTotal}</span></div></div>
-            {pendingTotal > 0 && projects.find((p) => (countMap[p.id]?.PENDING ?? 0) > 0) && <Link href={`/dashboard/projects/${projects.find((p) => (countMap[p.id]?.PENDING ?? 0) > 0)!.id}?tab=pending`} className="mt-4 inline-flex text-xs font-bold text-clay hover:text-clay-hover">Review feedback →</Link>}
+        <section aria-labelledby="agent-heading" className="flex flex-col gap-5 rounded-[18px] bg-ink p-6 text-canvas">
+          <div className="flex items-center justify-between">
+            <h2 id="agent-heading" className="text-lg font-semibold tracking-[-0.01em]">Your agent</h2>
+            <Link href={`/dashboard/projects/${projects[0]!.id}?tab=support&view=knowledge`} className="text-[13px] font-semibold text-canvas/75 hover:text-canvas">Configure</Link>
           </div>
-          <div className="rounded-xl border border-line bg-card p-4">
-            <h2 className="text-sm font-semibold text-ink">Shortcuts</h2>
-            <div className="mt-2 space-y-1">{projects[0] && <Link href={`/dashboard/projects/${projects[0].id}?tab=mcp`} className="flex items-center justify-between rounded-lg px-2 py-2 text-xs text-muted hover:bg-surface hover:text-ink"><span>Connect an agent</span><span>→</span></Link>}<Link href="/dashboard/projects/new" className="flex items-center justify-between rounded-lg px-2 py-2 text-xs text-muted hover:bg-surface hover:text-ink"><span>Create project</span><span>→</span></Link><Link href="/dashboard/billing" className="flex items-center justify-between rounded-lg px-2 py-2 text-xs text-muted hover:bg-surface hover:text-ink"><span>Manage billing</span><span>→</span></Link></div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <AgentStat label="Pages learned" value={pagesLearned.toLocaleString()} />
+            <AgentStat label="Connectors" value={connectors.toLocaleString()} suffix="live" />
           </div>
-        </aside>
+          <div>
+            <p className="text-sm font-semibold">Questions it couldn’t answer</p>
+            {gapItems.length === 0 ? (
+              <p className="mt-2 text-[13px] text-canvas/65">None in the last 30 days.</p>
+            ) : (
+              <ul className="mt-2.5 divide-y divide-canvas/15 border-t border-canvas/15">
+                {gapItems.map((gap) => (
+                  <li key={gap.id} className="flex items-center justify-between gap-3 py-3 text-[13px]">
+                    <span className="line-clamp-1 text-canvas/85">{gap.summary}</span>
+                    <Link href={gap.href} className="shrink-0 font-semibold text-[#FF9270] hover:underline dark:text-[#C9481F]">Add answer</Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
       </div>
+
+      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Card
+          title="Conversations this week"
+          action={
+            <div className="flex gap-4 text-xs text-muted">
+              <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-ink" />Resolved by agent</span>
+              <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-[#FF9270]" />Handled by team</span>
+            </div>
+          }
+        >
+          <div role="img" aria-label={`Daily conversations: ${days.map((d) => `${d.label} ${d.agent} by agent, ${d.team} by team`).join("; ")}`}>
+            <div className="mt-2 flex h-[180px] items-end gap-3.5 border-b border-line px-1">
+              {days.map((d) => (
+                <div key={d.label} className="flex h-full flex-1 flex-col justify-end gap-0.5">
+                  {d.team > 0 && <div className="rounded-t bg-[#FF9270]" style={{ height: `${(d.team / peak) * 100}%` }} />}
+                  {d.agent > 0 && <div className={`bg-ink ${d.team ? "" : "rounded-t"}`} style={{ height: `${(d.agent / peak) * 100}%` }} />}
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-3.5 px-1 pt-2 text-xs text-faint">
+              {days.map((d) => <span key={d.label} className="flex-1 text-center">{d.label}</span>)}
+            </div>
+          </div>
+        </Card>
+
+        <Card title="Top requests" action={<Link href={`/dashboard/projects/${requests[0]?.projectId ?? projects[0]!.id}?tab=feedback`} className="text-[13px] font-semibold text-muted hover:text-ink">Board</Link>}>
+          {requests.length === 0 ? (
+            <p className="text-sm text-muted">No open requests yet. When customers ask for something in chat, the agent offers to log it here.</p>
+          ) : (
+            <ul className="flex flex-col gap-2.5 text-sm">
+              {requests.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/dashboard/projects/${r.projectId}/tasks/${r.id}`} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5 transition hover:bg-surface">
+                    <span className="min-w-[44px] rounded-lg border border-line-strong py-1 text-center text-[13px] font-semibold text-ink">▲ {r.upvotes}</span>
+                    <span className="min-w-0 flex-1 truncate font-medium text-ink">{r.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+
+      <section aria-labelledby="projects-heading" className="mt-10">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
+          <h2 id="projects-heading" className="text-lg font-semibold tracking-[-0.01em] text-ink">Projects</h2>
+          <div className="flex items-center gap-2">
+            <Link href="/dashboard/billing" className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-muted hover:text-ink">{plan.name} · {ownedCount}{isUnlimited(plan.projectLimit) ? "" : `/${formatLimit(plan.projectLimit)}`}</Link>
+            {atProjectLimit ? (
+              <Link href="/dashboard/billing" className="inline-flex h-9 items-center rounded-full border border-line-strong px-3.5 text-[13px] font-semibold text-ink hover:bg-surface">Upgrade to add a project</Link>
+            ) : (
+              <Link href="/dashboard/projects/new" className="inline-flex h-9 items-center rounded-full border border-line-strong px-3.5 text-[13px] font-semibold text-ink hover:bg-surface">New project</Link>
+            )}
+          </div>
+        </div>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {projects.map((p) => (
+            <li key={p.id}>
+              <Link href={`/dashboard/projects/${p.id}`} className="flex items-center gap-3 rounded-[14px] border border-line bg-card p-4 transition hover:border-line-strong">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-raised font-semibold text-ink">{p.name[0]?.toUpperCase() ?? "P"}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold text-ink">{p.name}</span>
+                  <span className="mt-0.5 block text-xs text-faint">{p.supportConfig?.enabled ? "Agent live" : "Agent off"} · {p._count.feedback} feedback</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </Page>
+  );
+}
+
+function summaryLine(total: number, byAgent: number, waiting: number) {
+  const parts = [total ? `Your agent resolved ${byAgent} of ${total} conversations this week.` : "No conversations this week yet."];
+  if (waiting) parts.push(`${waiting} ${waiting === 1 ? "customer is" : "customers are"} waiting for a person.`);
+  return parts.join(" ");
+}
+
+function since_(date: Date, now: number) {
+  const minutes = Math.max(1, Math.round((now - date.getTime()) / 60_000));
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.round(minutes / 60);
+  return hours < 48 ? `${hours}h` : `${Math.round(hours / 24)}d`;
+}
+
+function initials(name: string) {
+  const parts = name.replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "?") + (parts[1]?.[0] ?? "")).toUpperCase();
+}
+
+function Page({ children }: { children: ReactNode }) {
+  return <div className="mx-auto min-h-screen max-w-[1320px] px-4 py-8 sm:px-8 lg:px-12 lg:py-10">{children}</div>;
+}
+
+function Header({ title, subtitle, actions }: { title: string; subtitle: string; actions?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-5">
+      <div>
+        <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.035em] text-ink sm:text-[2.5rem]">{title}</h1>
+        <p className="mt-2 text-[15px] text-muted">{subtitle}</p>
+      </div>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
 
-function Metric({ label, value, detail }: { label: string; value: number; detail: string }) {
-  return <div className="border-b border-line p-4 last:border-0 sm:border-b-0 sm:p-5"><p className="text-[11px] font-medium text-muted">{label}</p><p className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-ink">{value.toLocaleString()}</p><p className="mt-1 text-[10px] text-faint">{detail}</p></div>;
+function Metric({ label, value, detail, positive = false, attention = false, className = "" }: { label: string; value: string; detail: string; positive?: boolean; attention?: boolean; className?: string }) {
+  return (
+    <div className={`border-line px-5 py-5 sm:px-6 ${className}`}>
+      <p className="text-[13px] text-muted">{label}</p>
+      <p className={`mt-2 text-[2rem] font-semibold leading-none tracking-[-0.03em] ${attention ? "text-clay" : "text-ink"}`}>{value}</p>
+      <p className={`mt-2 text-xs ${positive ? "text-success" : "text-faint"}`}>{detail}</p>
+    </div>
+  );
 }
 
-function Stat({ dot, n, label }: { dot: string; n: number; label: string }) {
+function Card({ title, action, children, flush = false }: { title: string; action?: ReactNode; children: ReactNode; flush?: boolean }) {
   return (
-    <div className="flex items-center gap-1.5">
-      <span className={`w-1.5 h-1.5 rounded-full ${dot} shrink-0`} />
-      <span className="text-sm font-semibold text-ink">{n}</span>
-      <span className="text-xs text-faint">{label}</span>
+    <section className="min-w-0 rounded-[18px] border border-line bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 pb-4 pt-5">
+        <h2 className="text-lg font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+        {action}
+      </div>
+      <div className={flush ? "" : "px-6 pb-6"}>{children}</div>
+    </section>
+  );
+}
+
+function AgentStat({ label, value, suffix }: { label: string; value: string; suffix?: string }) {
+  return (
+    <div className="rounded-xl border border-canvas/15 bg-canvas/[0.06] p-3.5">
+      <p className="text-xs text-canvas/65">{label}</p>
+      <p className="mt-1.5 text-[22px] font-semibold">{value}{suffix && <span className="ml-1 text-[13px] font-medium text-canvas/55">{suffix}</span>}</p>
     </div>
   );
 }
 
 function EmptyState() {
   return (
-    <div className="rounded-2xl border border-dashed border-line-strong bg-card/50 py-20 text-center animate-fade-up">
-      <div className="w-12 h-12 rounded-2xl bg-clay/10 text-clay flex items-center justify-center text-xl mx-auto mb-4">
-        +
-      </div>
-      <p className="text-ink font-medium">Create your first project</p>
-      <p className="text-sm text-muted mt-1 mb-6">You’ll get an API key and a ready-to-use feedback board.</p>
-      <Link
-        href="/dashboard/projects/new"
-        className="inline-flex items-center gap-2 bg-primary text-primary-fg rounded-full px-5 py-2.5 text-sm font-medium hover:bg-primary/85 transition"
-      >
-        Create an app →
-      </Link>
+    <div className="mt-8 rounded-[22px] border border-dashed border-line-strong bg-surface px-6 py-20 text-center">
+      <p className="text-lg font-semibold text-ink">Create your first project</p>
+      <p className="mx-auto mt-2 max-w-sm text-sm text-muted">Connect your website, review what the agent learns, and add the widget to your product.</p>
+      <Link href="/dashboard/projects/new" className="mt-6 inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-fg transition hover:bg-primary/85">Create a project</Link>
     </div>
   );
 }

@@ -830,7 +830,7 @@ export async function POST(req: NextRequest) {
           version: "1.2.0",
         },
         instructions: mcpInstructions(project.name, project.actor) + (canManageSupport(project)
-          ? " For support setup on a paid project, start with get_support_knowledge and list_support_connectors. Verify website findings against the project's own sources before saving."
+          ? " You can also improve the support agent itself on this paid project: get_support_knowledge shows what it knows and list_support_connectors shows the customer data it can look up. When the user asks to teach the agent or fix a wrong answer, update knowledge with save_support_knowledge; to let it check accounts or orders, add a read-only connector with save_support_connector. Verify website findings against the project's own sources before saving."
           : ""),
       });
 

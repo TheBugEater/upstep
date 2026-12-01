@@ -322,7 +322,7 @@ export function DetailDrawer({ item, projectId, statuses, projectLabels, actions
                   <button
                     onClick={() => void postComment()}
                     disabled={posting || !input.trim()}
-                    className="ml-auto rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-primary-fg transition hover:bg-primary/85 disabled:opacity-40"
+                    className="ml-auto rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-fg transition hover:bg-primary/85 disabled:opacity-40"
                   >
                     {posting ? "Posting…" : "Comment"}
                   </button>
@@ -406,7 +406,7 @@ export function DetailDrawer({ item, projectId, statuses, projectLabels, actions
                             <button key={c} type="button" onClick={() => setNewLabelColor(c)} className={`h-5 w-5 rounded-full transition ${newLabelColor === c ? "ring-2 ring-ink/40 ring-offset-1 ring-offset-card" : ""}`} style={{ backgroundColor: c }} aria-label={`Color ${c}`} />
                           ))}
                         </div>
-                        <button onClick={() => void addNewLabel()} disabled={!newLabelName.trim() || savingLabel} className="mt-2 w-full rounded-lg bg-primary py-1.5 text-xs font-semibold text-primary-fg transition hover:bg-primary/85 disabled:opacity-40">
+                        <button onClick={() => void addNewLabel()} disabled={!newLabelName.trim() || savingLabel} className="mt-2 w-full rounded-full bg-primary py-1.5 text-xs font-semibold text-primary-fg transition hover:bg-primary/85 disabled:opacity-40">
                           {savingLabel ? "Adding…" : "Create & add"}
                         </button>
                       </div>

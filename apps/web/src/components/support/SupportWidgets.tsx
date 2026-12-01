@@ -51,7 +51,7 @@ export function SupportWidgets(props: Props) {
       {choice && !answered && (
         <div className="rounded-[var(--sx-r16,1rem)] border border-[var(--sx-border,#e5e5e5)] bg-[var(--sx-bg,#fff)] p-2.5 dark:border-[var(--sx-border,#262626)] dark:bg-[var(--sx-bg,#000)] sm:p-3">
           <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
-            <p className="truncate text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--sx-muted,#737373)] dark:text-[var(--sx-muted,#a3a3a3)]">
+            <p className="truncate text-[11px] font-semibold text-[var(--sx-muted,#737373)] dark:text-[var(--sx-muted,#a3a3a3)]">
               {choice.title || "Quick replies"}
             </p>
             <div className="flex shrink-0 items-center gap-1">

@@ -9,9 +9,9 @@ type Profile = {
   answers?: { question: string; answer: string }[];
 } | null;
 
-const card = "rounded-2xl border border-line bg-card";
+const card = "rounded-[18px] border border-line bg-card";
 const ghost =
-  "inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-2 text-xs font-medium text-ink transition hover:bg-raised disabled:opacity-50";
+  "inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong bg-card px-4 text-[13px] font-semibold text-ink transition hover:bg-surface disabled:opacity-50";
 
 function ago(value?: string | null) {
   if (!value) return "never";
@@ -75,7 +75,7 @@ export function SupportKnowledge({
 
   const stats = [
     { label: "Website pages", value: `${pages.length}`, sub: `of ${pageLimit} on your plan` },
-    { label: "Confirmed facts & answers", value: `${facts.length + answers.length}`, sub: "the AI trusts these first" },
+    { label: "Confirmed facts & answers", value: `${facts.length + answers.length}`, sub: "the agent trusts these first" },
     {
       label: "Couldn’t resolve",
       value: `${gaps.length}`,
@@ -91,7 +91,7 @@ export function SupportKnowledge({
         <div className="min-w-0 flex-1 basis-72">
           <h2 className="text-base font-semibold text-ink">Knowledge</h2>
           <p className="mt-1 text-xs leading-5 text-muted">
-            Everything the AI may read before answering. Login pages, dashboards and private
+            Everything the agent may read before answering. Login pages, dashboards and private
             customer data are never crawled.
           </p>
         </div>
@@ -114,7 +114,7 @@ export function SupportKnowledge({
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <section aria-label="Sources" className={`${card} overflow-hidden`}>
-          <h3 className="border-b border-line px-4 py-3 text-sm font-semibold text-ink">Sources</h3>
+          <h3 className="border-b border-line px-4 py-3 text-base font-semibold tracking-[-0.01em] text-ink">Sources</h3>
 
           <div className="border-b border-line px-4 py-3.5">
             <div className="flex flex-wrap items-center gap-3">
@@ -151,7 +151,7 @@ export function SupportKnowledge({
               </button>
             )}
             {showPages && (
-              <div className="mt-2.5 overflow-hidden rounded-xl border border-line">
+              <div className="mt-2.5 overflow-hidden rounded-[14px] border border-line">
                 <label className="flex items-center gap-2 border-b border-line bg-surface px-3 py-2">
                   <span className="sr-only">Filter pages</span>
                   <input
@@ -214,7 +214,7 @@ export function SupportKnowledge({
               <p className="truncate text-xs text-faint">
                 {live.length
                   ? `${live.map((c) => c.name).join(", ")} · read-only, signed-in customers only`
-                  : "Let the AI check orders, plans or bookings from your API"}
+                  : "Let the agent check orders, plans or bookings from your API"}
               </p>
             </div>
             {canManage && (
@@ -226,9 +226,9 @@ export function SupportKnowledge({
 
         </section>
 
-        <section aria-label="Questions the AI couldn't resolve" className={`${card} overflow-hidden`}>
+        <section aria-label="Questions the agent couldn't resolve" className={`${card} overflow-hidden`}>
           <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-            <h3 className="text-sm font-semibold text-ink">Couldn’t resolve</h3>
+            <h3 className="text-base font-semibold tracking-[-0.01em] text-ink">Couldn’t resolve</h3>
             <span className="ml-auto text-xs text-faint">last 30 days</span>
           </div>
           {gaps.length ? (
@@ -250,7 +250,7 @@ export function SupportKnowledge({
             </ul>
           ) : (
             <p className="px-4 py-8 text-center text-xs leading-5 text-muted">
-              Nothing yet. When the AI understands a question but can&apos;t find the answer,
+              Nothing yet. When the agent understands a question but can&apos;t find the answer,
               it shows up here so you know what to add.
             </p>
           )}

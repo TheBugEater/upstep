@@ -39,11 +39,11 @@ type Tab = "connect" | "actions" | "test";
 
 const IDENTITY = ["customer_id", "customer_email"];
 const field =
-  "w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none transition placeholder:text-faint focus:border-clay";
+  "w-full rounded-full border border-line-strong bg-card px-4 py-2 text-sm text-ink outline-none transition placeholder:text-faint focus:border-ink";
 const ghost =
-  "inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-2 text-xs font-medium text-ink transition hover:bg-raised disabled:opacity-50";
+  "inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong bg-card px-4 text-[13px] font-semibold text-ink transition hover:bg-surface disabled:opacity-50";
 const primary =
-  "inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-fg transition hover:opacity-90 disabled:opacity-40";
+  "inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-fg transition hover:bg-primary/85 disabled:opacity-40";
 const authOptions: SelectOption<AuthType>[] = [
   { value: "BEARER", label: "Bearer token", description: "Sends Authorization: Bearer <token>" },
   { value: "HEADER", label: "API key header", description: "Sends the key in a header you name" },
@@ -217,7 +217,7 @@ export function SupportConnectors({ projectId }: { projectId: string }) {
     }
   }
   async function remove() {
-    if (!draft?.id || !confirm(`Remove ${draft.name}? The AI stops using it immediately.`))
+    if (!draft?.id || !confirm(`Remove ${draft.name}? The agent stops using it immediately.`))
       return;
     setBusy(true);
     try {
@@ -274,24 +274,24 @@ export function SupportConnectors({ projectId }: { projectId: string }) {
 
   if (!connectors)
     return (
-      <div className="rounded-2xl border border-line bg-card p-8 text-sm text-muted">
+      <div className="rounded-[18px] border border-line bg-card p-8 text-sm text-muted">
         {error || "Loading connectors…"}
       </div>
     );
 
   return (
-    <div className="grid overflow-visible rounded-2xl border border-line bg-card md:grid-cols-[290px_minmax(0,1fr)]">
+    <div className="grid overflow-visible rounded-[18px] border border-line bg-card md:grid-cols-[290px_minmax(0,1fr)]">
       <aside className="flex flex-col gap-5 border-b border-line bg-surface p-5 md:rounded-l-2xl md:border-b-0 md:border-r">
         <div>
           <h2 className="text-sm font-semibold text-ink">Connectors</h2>
           <p className="mt-1.5 text-xs leading-5 text-muted">
-            Let the AI look up the signed-in customer&apos;s orders, plan or bookings
+            Let the agent look up the signed-in customer&apos;s orders, plan or bookings
             from your own API. Lookups only: nothing here can change data.
           </p>
         </div>
         {connectors.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <span className="px-1 text-[11px] font-semibold uppercase tracking-wide text-faint">
+            <span className="px-1 text-[11px] font-semibold text-faint">
               Connected
             </span>
             {connectors.map((c) => (
@@ -300,7 +300,7 @@ export function SupportConnectors({ projectId }: { projectId: string }) {
                 onClick={() => select(c)}
                 className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition ${draft?.id === c.id ? "border-ink bg-card" : "border-transparent hover:bg-raised"}`}
               >
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-card text-xs font-bold text-ink">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-card text-xs font-semibold text-ink">
                   {c.name.slice(0, 1).toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -336,7 +336,7 @@ export function SupportConnectors({ projectId }: { projectId: string }) {
           Ready-made Shopify, Stripe and HubSpot connectors are coming. Until then,
           point a custom connector at their read-only APIs or your own.
         </p>
-        <div className="mt-auto flex gap-2.5 rounded-xl border border-line bg-card p-3">
+        <div className="mt-auto flex gap-2.5 rounded-[14px] border border-line bg-card p-3">
           <SupportIcon name="shield" className="mt-0.5 h-4 w-4 shrink-0 text-success" />
           <p className="text-xs leading-5 text-muted">
             <strong className="text-ink">Safe by design.</strong> GET only, public
@@ -357,7 +357,7 @@ export function SupportConnectors({ projectId }: { projectId: string }) {
                 Answer “where’s my order?” without a teammate
               </h3>
               <p className="mt-2 text-sm leading-6 text-muted">
-                Connect a read-only endpoint and the AI can check this customer&apos;s
+                Connect a read-only endpoint and the agent can check this customer&apos;s
                 live data before replying, then hand off anything that needs a change.
               </p>
               <button onClick={() => select(null)} className={`${primary} mt-5`}>
@@ -369,7 +369,7 @@ export function SupportConnectors({ projectId }: { projectId: string }) {
         ) : (
           <div className="flex flex-col gap-5">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-clay-tint text-sm font-bold text-clay">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-clay-tint text-sm font-semibold text-clay">
                 {(draft.name || "API").slice(0, 1).toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
@@ -438,7 +438,7 @@ export function SupportConnectors({ projectId }: { projectId: string }) {
                   onClick={() => setTab(value)}
                   className={`-mb-px flex items-center gap-2 border-b-2 px-3 pb-2.5 pt-1 text-sm transition ${tab === value ? "border-ink font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}
                 >
-                  <span className={`grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold ${tab === value ? "bg-ink text-canvas" : "bg-raised text-muted"}`}>
+                  <span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-semibold ${tab === value ? "bg-ink text-canvas" : "bg-raised text-muted"}`}>
                     {i + 1}
                   </span>
                   {label}
@@ -507,11 +507,11 @@ export function SupportConnectors({ projectId }: { projectId: string }) {
                     />
                     <span className="font-normal text-faint">
                       Use a key that can only read. It&apos;s encrypted at rest and never shown
-                      to the AI, your team or the customer.
+                      to the agent, your team or the customer.
                     </span>
                   </label>
                 )}
-                <div className="flex items-start gap-3 rounded-xl border border-line bg-surface p-3.5 sm:col-span-2">
+                <div className="flex items-start gap-3 rounded-[14px] border border-line bg-surface p-3.5 sm:col-span-2">
                   <SupportIcon name="lock" className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                   <p className="text-xs leading-5 text-muted">
                     <strong className="text-ink">GET requests only, always.</strong> Upstep
@@ -525,14 +525,14 @@ export function SupportConnectors({ projectId }: { projectId: string }) {
             {tab === "actions" && (
               <div className="flex max-w-4xl flex-col gap-3">
                 <p className="text-sm leading-6 text-muted">
-                  Each action is one lookup the AI can choose to make. The description is
-                  what the AI reads to decide when to use it, so write it like a brief for
+                  Each action is one lookup the agent can choose to make. The description is
+                  what the agent reads to decide when to use it, so write it like a brief for
                   a new teammate.
                 </p>
                 {draft.actions.map((a) => {
                   const expanded = open === a.id;
                   return (
-                    <div key={a.id} className="rounded-xl border border-line bg-card">
+                    <div key={a.id} className="rounded-[14px] border border-line bg-card">
                       <div className="flex flex-wrap items-center gap-2.5 px-4 py-3">
                         <button
                           onClick={() => setOpen(expanded ? null : a.id)}
@@ -619,9 +619,9 @@ export function SupportConnectors({ projectId }: { projectId: string }) {
                             </span>
                           </label>
                           <label className="flex flex-col gap-1.5 text-xs font-medium text-muted sm:col-span-2">
-                            When should the AI use it?
+                            When should the agent use it?
                             <textarea
-                              className={`${field} resize-y leading-6`}
+                              className={`${field} !rounded-[14px] resize-y leading-6`}
                               rows={2}
                               maxLength={500}
                               value={a.description}
@@ -650,7 +650,7 @@ export function SupportConnectors({ projectId }: { projectId: string }) {
                             </label>
                           ))}
                           <label className="flex flex-col gap-1.5 text-xs font-medium text-muted sm:col-span-2">
-                            Hide these fields from the AI
+                            Hide these fields from the agent
                             <input
                               className={`${field} font-mono`}
                               value={a.hiddenFields.join(", ")}
@@ -693,7 +693,7 @@ export function SupportConnectors({ projectId }: { projectId: string }) {
               <div className="flex max-w-4xl flex-col gap-4">
                 {!draft.id || dirty ? (
                   <p className="rounded-xl border border-dashed border-line-strong p-5 text-sm text-muted">
-                    Save your changes first. Tests run the saved connector exactly as the AI would.
+                    Save your changes first. Tests run the saved connector exactly as the agent would.
                   </p>
                 ) : (
                   <>
@@ -750,13 +750,13 @@ export function SupportConnectors({ projectId }: { projectId: string }) {
                       </p>
                     )}
                     {test.result && (
-                      <div className="overflow-hidden rounded-xl border border-line">
+                      <div className="overflow-hidden rounded-[14px] border border-line">
                         <div className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-2.5 text-xs">
                           <span className={`font-semibold ${test.result.ok ? "text-success" : "text-danger"}`}>
                             {test.result.ok ? `HTTP ${test.result.status}` : "Failed"}
                           </span>
                           <span className="text-faint">{test.result.ms} ms</span>
-                          <span className="ml-auto text-faint">Exactly what the AI receives</span>
+                          <span className="ml-auto text-faint">Exactly what the agent receives</span>
                         </div>
                         <pre className="max-h-80 overflow-auto bg-card p-4 font-mono text-xs leading-6 text-ink-soft">
                           {test.result.ok ? pretty(test.result.data) : test.result.error}

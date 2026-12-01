@@ -39,11 +39,11 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
   },
   title: {
-    default: "Upstep | AI Chat Support, Feedback & Roadmaps",
+    default: "Upstep | AI Support Agent, Live Chat & In-App Feedback",
     template: "%s | Upstep",
   },
   description:
-    "Add AI and live support chat, product feedback and voting to your web or mobile app. Prioritise requests and share a public roadmap with Upstep.",
+    "The open-source AI support agent for SaaS. It answers customers from your docs and your own API, hands off to your team in a shared inbox, and turns requests into feedback and roadmaps.",
   openGraph: {
     siteName: "Upstep",
     type: "website",

@@ -78,7 +78,7 @@ ${textBrandFooter}`,
 
 {{inviter_name}} invited you to the {{project_name}} project on Upstep.
 
-Accept the invitation to view and triage the project's feedback.
+Accept the invitation to answer customers in the support inbox and triage the project's feedback.
 New to Upstep? Continuing with Google or GitHub creates your account automatically.
 Use the email address this message was sent to. This link expires in seven days.
 
@@ -94,7 +94,7 @@ ${textBrandFooter}`,
       <h1 style="margin:0 0 24px;font-size:26px;line-height:1.3;letter-spacing:-0.5px;">You're invited to the team</h1>
       <p style="margin:0 0 16px;font-size:15px;line-height:1.7;">Hi {{recipient_name}},</p>
       <p style="margin:0 0 16px;font-size:15px;line-height:1.7;"><strong>{{inviter_name}}</strong> invited you to the <strong>{{project_name}}</strong> project on Upstep.</p>
-      <p style="margin:0;font-size:15px;line-height:1.7;color:#525252;">Accept the invitation to view and triage the project's feedback. New to Upstep? Continuing with Google or GitHub creates your account automatically. Use the email address this message was sent to.</p>
+      <p style="margin:0;font-size:15px;line-height:1.7;color:#525252;">Accept the invitation to answer customers in the support inbox and triage the project's feedback. New to Upstep? Continuing with Google or GitHub creates your account automatically. Use the email address this message was sent to.</p>
       ${emailButton("{{invitation_url}}", "Accept invitation")}
       <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#6b6b6b;">This link expires in seven days.</p>`, "If you weren't expecting this invitation, you can ignore this email."),
   },

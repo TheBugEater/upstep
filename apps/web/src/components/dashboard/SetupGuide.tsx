@@ -93,7 +93,7 @@ export function SetupGuideButton({
                 </span>
                 <div>
                   <div className="text-sm font-semibold text-ink">Set up Upstep</div>
-                  <div className="text-xs text-muted">Add the feedback widget in 2 steps</div>
+                  <div className="text-xs text-muted">Put your support agent in your app in 2 steps</div>
                 </div>
               </div>
               <button
@@ -131,7 +131,7 @@ function SetupGuideContent({ projectId, apiKey, baseUrl, mcpConfigured, isOwner 
           <button
             key={f.id}
             onClick={() => { step("framework_selected", { properties: { framework: f.id } }); setFw(f.id); }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${
               fw === f.id ? "bg-primary text-primary-fg" : "bg-surface text-muted hover:text-ink"
             }`}
           >
@@ -185,8 +185,8 @@ function SetupGuideContent({ projectId, apiKey, baseUrl, mcpConfigured, isOwner 
 
       <Step n={install ? 3 : 2} title="Test it" last>
         <p className="text-sm text-muted">
-          Open your app, click the Feedback button, and submit a test note. It&apos;ll appear in the
-          feedback table within a second.
+          Open your app and click the launcher. With the support agent on, ask it a question and watch
+          the conversation appear in your inbox. Otherwise, submit a test note and it lands on your board.
         </p>
       </Step>
 
@@ -318,7 +318,7 @@ function AiPrompt({
       <div className="flex items-center gap-2 mt-4">
         <button
           onClick={copy}
-          className="inline-flex items-center gap-2 bg-primary text-primary-fg rounded-lg px-4 py-2 text-sm font-medium hover:bg-primary/85 transition"
+          className="inline-flex items-center gap-2 bg-primary text-primary-fg rounded-full px-4 py-2 text-sm font-semibold hover:bg-primary/85 transition"
         >
           {copied ? "✓ Copied prompt" : "Copy AI prompt"}
         </button>
@@ -742,12 +742,13 @@ function buildAiPrompt(framework: FrameworkId, apiKey: string, baseUrl: string):
               ? "Wrap your app near the root with Upstep and keep FeedbackSheet mounted in the widget tree so openSheet() can present it from anywhere."
             : "Mount the provider once at the app root so the widget is available on every screen.";
 
-  return `I want to integrate Upstep (a drop-in feedback & voting widget) into my ${appLabel} app. Before writing code, inspect the existing project first. Find its authentication/session code and determine whether a stable signed-in user ID is already available. Only ask me about authentication if that is genuinely unclear from the codebase.
+  return `I want to add Upstep to my ${appLabel} app. Upstep is an AI support agent that answers my customers in a chat widget, hands off to my team when needed, and also collects feedback and feature votes in the same widget. Before writing code, inspect the existing project first. Find its authentication/session code and determine whether a stable signed-in user ID is already available. Only ask me about authentication if that is genuinely unclear from the codebase.
 
 Then ask me these product decisions one at a time and wait for my answers:
 
-1. Where should the Feedback button appear, on every screen, or only specific pages?
-2. Do you want a floating button (default) or should it open from your own UI element like a menu item or settings row?
+1. Where should the help launcher appear: on every screen, or only on specific pages?
+2. Do you want the floating launcher (default), or should it open from your own UI element such as a Help menu item or settings row?
+3. Should the widget show the feedback and ideas board alongside support chat (default), or support chat only (\`feedback: false\`)?
 
 Once I answer, wire up the integration using these details:
 
@@ -761,10 +762,10 @@ Base integration to follow:
 ${SNIPPETS[framework](apiKey, baseUrl)}
 
 Rules to follow when writing the code:
-- If the user has a signed-in user id available, ALWAYS pass it as \`userId\` to the provider and call \`identify(userId)\` whenever auth state changes. This deduplicates votes per user and is strongly recommended.
+- If the user has a signed-in user id available, ALWAYS pass it as \`userId\` to the provider and call \`identify(userId)\` whenever auth state changes. This ties conversations and votes to the right customer and is strongly recommended.
 - ${mountRule}
 - The widget talks to ${baseUrl}/api/sdk/* using an x-api-key header. No extra backend setup is needed.
 - Change nothing else in the codebase, only add what is necessary to mount Upstep.
 
-After wiring it up, tell me exactly where you placed the code and how to verify a test submission appears in the dashboard.`;
+After wiring it up, tell me exactly where you placed the code and how to verify it: open the launcher, ask the support agent a question, and check the conversation appears in the Upstep inbox.`;
 }

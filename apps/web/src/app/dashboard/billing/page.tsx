@@ -41,7 +41,7 @@ export default async function BillingPage({
   return (
     <div className="min-h-screen px-4 py-6 sm:px-6 lg:px-8 lg:py-8 2xl:px-10">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div><div className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-faint">Workspace settings</div><h1 className="font-serif text-3xl tracking-tight text-ink sm:text-4xl">Billing &amp; plan</h1><p className="mt-2 text-sm text-muted">{selfHosted ? "Your workspace usage on this server." : "Manage your subscription, limits, and workspace usage."}</p></div>
+        <div><h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.035em] text-ink sm:text-[2.5rem]">Billing &amp; plan</h1><p className="mt-2 text-sm text-muted">{selfHosted ? "Your workspace usage on this server." : "Manage your subscription, limits, and workspace usage."}</p></div>
         {!selfHosted && <div className="rounded-xl border border-line bg-card p-1 shadow-soft"><CurrencySwitcher current={currency} /></div>}
       </div>
 
@@ -93,7 +93,7 @@ export default async function BillingPage({
         {/* Plan options: none to choose on a self-hosted install */}
         {!selfHosted && (<>
         <div className="mt-12 mb-5 flex items-center justify-between gap-4 flex-wrap">
-          <div><h2 className="text-base font-bold text-ink">Available plans</h2><p className="mt-0.5 text-xs text-faint">Choose the capacity that fits your team.</p></div>
+          <div><h2 className="text-lg font-semibold tracking-[-0.01em] text-ink">Available plans</h2><p className="mt-0.5 text-[13px] text-muted">The support agent and inbox come with Pro and Business.</p></div>
         </div>
         <div className="grid md:grid-cols-3 gap-5 items-start">
           {PLAN_ORDER.map((id) => {
@@ -151,7 +151,7 @@ export default async function BillingPage({
                       planId={plan.id as "PRO" | "BUSINESS"}
                       currency={currency}
                       label={isUpgrade ? `Upgrade to ${plan.name}` : `Switch to ${plan.name}`}
-                      className="block text-center w-full py-3 rounded-xl text-sm font-medium bg-primary text-primary-fg hover:bg-primary/85 transition shadow-soft"
+                      className="block text-center w-full py-3 rounded-full text-sm font-semibold bg-primary text-primary-fg hover:bg-primary/85 transition shadow-soft"
                     />
                   )}
                 </div>
